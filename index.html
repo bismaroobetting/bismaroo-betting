@@ -1,72 +1,66 @@
 <!DOCTYPE html>
-<html><head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bismaroo Betting</title>
-  <meta name="google-site-verification" content="HtsWsgsTGp7wJlJZyAYK9tpDPKSb80MWrssCMAXPhZU" />
-  <meta name="description" content="Bismaroo Betting - Free football betting game in Kenya. Play with 1000 free points, bet on Arsenal, Man City, Gor Mahia and more.">
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BISMAROO BETTING</title>
 <style>
-body{font-family:Arial;background:#0b1220;color:white;margin:0;padding:15px}
+body{font-family:Arial;background:#07111f;color:white;margin:0;padding:15px}
 h1{color:#00e676;text-align:center}
-.card{background:#16213a;padding:15px;margin:12px 0;border-radius:12px}
-button{background:#1e2d4d;color:white;border:1px solid #00e676;padding:10px;border-radius:8px;margin:4px}
-button.sel{background:#00e676;color:black;font-weight:bold}
-input{padding:10px;width:90px;border-radius:8px}
-#place{background:#00e676;color:black;font-weight:bold;width:100%;padding:14px}
+.card{background:#12233d;padding:15px;border-radius:12px;margin:12px 0}
+button{background:#00e676;border:0;padding:12px;border-radius:8px;font-weight:bold}
+.odd{background:#12233d;color:#00e676;border:1px solid #00e676;margin:5px}
+.sel{background:#00e676;color:black}
+input{padding:10px;width:80px}
 </style></head><body>
 <h1>⚽ BISMAROO BETTING</h1>
 <p style="text-align:center">Free points only. No real money.</p>
 <h3>Balance: <span id="bal">1000</span> pts</h3>
-<div id="matches"></div>
-<div class="card"><h3>Bet Slip</h3>
-<p id="slip">Tap odds to select</p>
+<div class="card"><b>Arsenal vs Chelsea</b><br>
+<button class="odd" onclick="pick(this,'Arsenal',2.10)">1<br>2.10</button>
+<button class="odd" onclick="pick(this,'Draw',3.20)">X<br>3.20</button>
+<button class="odd" onclick="pick(this,'Chelsea',3.40)">2<br>3.40</button></div>
+<div class="card"><b>Man City vs Liverpool</b><br>
+<button class="odd" onclick="pick(this,'Man City',2.30)">1<br>2.30</button>
+<button class="odd" onclick="pick(this,'Draw',3.10)">X<br>3.10</button>
+<button class="odd" onclick="pick(this,'Liverpool',3.00)">2<br>3.00</button></div>
+<div class="card"><b>Gor Mahia vs AFC Leopards</b><br>
+<button class="odd" onclick="pick(this,'Gor Mahia',2.50)">1<br>2.50</button>
+<button class="odd" onclick="pick(this,'Draw',3.00)">X<br>3.00</button>
+<button class="odd" onclick="pick(this,'AFC Leopards',2.80)">2<br>2.80</button></div>
+<div class="card"><h3>Bet Slip</h3><p id="slip">Tap odds to select</p>
 Stake: <input id="stake" type="number" value="100">
 <p>Possible win: <b id="win">0</b> pts</p>
-<button id="place" onclick="placeBet()">PLACE BET</button>
+<button style="width:100%" onclick="placeBet()">PLACE BET</button>
 <p id="msg"></p></div>
 <script>
-  let balance=+localStorage.getItem("bal")||1000,selected=null;bal.innerText=balance;setInterval(()=>localStorage.setItem("bal",balance),1000);setTimeout(()=>{matches.innerHTML="Loading games...";[4328,4335,4331,4332,4334,4329].forEach((id,i)=>setTimeout(()=>fetch("https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id="+id).then(r=>r.json()).then(d=>{if(i==0)matches.innerHTML="";(d.events||[]).slice(0,3).forEach(e=>{let a=e.strHomeTeam,b=e.strAwayTeam;if(!a||!b)return;let o1=(1.4+a.length/10).toFixed(2),ox=(2.9+b.length/20).toFixed(2),o2=(1.7+(a.length+b.length)/20).toFixed(2);matches.innerHTML+='<div class="card"><b>'+a+' vs '+b+'</b><br><button onclick="pick(this,\''+a.replace(/'/g,"")+'\','+o1+')">1<br>'+o1+'</button><button onclick="pick(this,\'Draw\','+ox+')">X<br>'+ox+'</button><button onclick="pick(this,\''+b.replace(/'/g,"")+'\','+o2+')">2<br>'+o2+'</button></div>';});}).catch(()=>{}),i*600));},500);
-let games=[
-["Arsenal","Chelsea",2.10,3.20,3.40],
-["Man City","Liverpool",2.30,3.10,3.00],
-["Gor Mahia","AFC Leopards",2.50,3.00,2.80],
-["Real Madrid","Barcelona",2.60,3.30,2.50]
-]
-  let box=document.getElementById("matches");
-games.forEach(function(g){
-box.innerHTML+='<div class="card"><b>'+g[0]+' vs '+g[1]+'</b><br>'
-+'<button onclick="pick(this,\''+g[0]+'\','+g[2]+')">1<br>'+g[2].toFixed(2)+'</button>'
-+'<button onclick="pick(this,\'Draw\','+g[3]+')">X<br>'+g[3].toFixed(2)+'</button>'
-+'<button onclick="pick(this,\''+g[1]+'\','+g[4]+')">2<br>'+g[4].toFixed(2)+'</button></div>';
-});
+let balance=+localStorage.getItem("bal")||1000,selected=null;
+http://document.getElementById("bal").innerText=balance;
 function pick(btn,name,odd){
-document.querySelectorAll("button").forEach(b=>b.classList.remove("sel"));
-btn.classList.add("sel");
-selected={name:name,odd:odd};update();
+let all=document.querySelectorAll(".odd");
+for(let i=0;i<all.length;i++)all[i].classList.remove("sel");
+http://btn.classList.add("sel");
+selected={name:name,odd:odd};
+update();
 }
 function update(){
 if(!selected)return;
 let s=+document.getElementById("stake").value||0;
-document.getElementById("slip").innerText=selected.name+" @ "+selected.odd.toFixed(2);
-document.getElementById("win").innerText=Math.round(s*selected.odd);
+http://document.getElementById("slip").innerText=selected.name+" @ "+selected.odd.toFixed(2);
+http://document.getElementById("win").innerText=Math.round(s_selected.odd);
 }
-document.getElementById("stake").oninput=update;
-  function placeBet(){
-let s=+document.getElementById("stake").value;
+http://document.getElementById("stake").oninput=update;
+function placeBet(){
+let s=+document.getElementById("stake").value||0;
 if(!selected)return alert("Select odds first");
 if(s>balance||s<=0)return alert("Invalid stake");
 balance-=s;
-let won=Math.random()<1/selected.odd;
-if(false){
-let payout=Math.round(s*selected.odd);
+if(Math.random()<1/selected.odd){
+let payout=Math.round(s_selected.odd);
 balance+=payout;
-document.getElementById("msg").innerText="WON! +"+payout+" pts";
+http://document.getElementById("msg").innerText="WON! +"+payout+" pts";
 }else{
-document.getElementById("msg").innerText="Lost "+s+" pts. Try again!";
+http://document.getElementById("msg").innerText="Lost "+s+" pts. Try again!";
 }
-document.getElementById("bal").innerText=balance;
+http://document.getElementById("bal").innerText=balance;
+http://localStorage.setItem("bal",balance);
 }
 </script>
-
-<script>
-void 0;
-</script></body></html>
+</body></html>
