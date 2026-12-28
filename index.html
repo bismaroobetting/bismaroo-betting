@@ -22,7 +22,7 @@ input{padding:10px;width:90px;border-radius:8px}
 Stake: <input id="stake" type="number" value="100">
 <p>Possible win: <b id="win">0</b> pts</p>
 <button id="place" onclick="placeBet()">PLACE BET</button>
-<p id="msg"></p></div
+<p id="msg"></p></div>
 <script>
   let balance=+localStorage.getItem("bal")||1000,selected=null;bal.innerText=balance;setInterval(()=>localStorage.setItem("bal",balance),1000);setTimeout(()=>{matches.innerHTML="Loading games...";[4328,4335,4331,4332,4334,4329].forEach((id,i)=>setTimeout(()=>fetch("https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id="+id).then(r=>r.json()).then(d=>{if(i==0)matches.innerHTML="";(d.events||[]).slice(0,3).forEach(e=>{let a=e.strHomeTeam,b=e.strAwayTeam;if(!a||!b)return;let o1=(1.4+a.length/10).toFixed(2),ox=(2.9+b.length/20).toFixed(2),o2=(1.7+(a.length+b.length)/20).toFixed(2);matches.innerHTML+='<div class="card"><b>'+a+' vs '+b+'</b><br><button onclick="pick(this,\''+a.replace(/'/g,"")+'\','+o1+')">1<br>'+o1+'</button><button onclick="pick(this,\'Draw\','+ox+')">X<br>'+ox+'</button><button onclick="pick(this,\''+b.replace(/'/g,"")+'\','+o2+')">2<br>'+o2+'</button></div>';});}).catch(()=>{}),i*600));},500);
 let games=[
