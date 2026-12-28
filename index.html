@@ -1,17 +1,40 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bismaroo</title>
-<style>body{font-family:Arial;background:#0b1f14;color:#fff;padding:10px}h1,h2{color:#00e676;text-align:center}button{background:#00c853;color:#fff;border:0;padding:10px;margin:4px;border-radius:8px;font-weight:bold}.card{background:#143d24;padding:12px;margin:10px 0;border-radius:12px}input{padding:10px;width:60px;border-radius:8px;border:0}#bal{color:#ffeb3b;text-align:center;font-size:20px}.big{font-size:34px;text-align:center}</style></head><body>
-<h1>⚽ BISMAROO BETTING 🏆</h1><div id="bal">💰 Balance: 1000 pts</div>
-<h2>⚽ Sports</h2>
-<div class="card"><b>🔴 Arsenal vs Chelsea 🔵</b><br><button onclick="pick(2.1)">1 2.10</button><button onclick="pick(3.2)">X 3.20</button><button onclick="pick(3.4)">2 3.40</button></div>
-<div class="card"><b>🔵 Man City vs Liverpool 🔴</b><br><button onclick="pick(1.95)">1 1.95</button><button onclick="pick(3.4)">X 3.40</button><button onclick="pick(3.6)">2 3.60</button></div>
-<div class="card"><b>🔴 Man United vs Tottenham ⚪</b><br><button onclick="pick(2.5)">1 2.50</button><button onclick="pick(3.4)">X 3.40</button><button onclick="pick(2.7)">2 2.70</button></div>
-<div class="card"><b>⚪ Real Madrid vs Barcelona 🔴🔵</b><br><button onclick="pick(2.4)">1 2.40</button><button onclick="pick(3.3)">X 3.30</button><button onclick="pick(2.8)">2 2.80</button></div>
-<div class="card"><b>🔴 Bayern vs Dortmund 🟡</b><br><button onclick="pick(1.7)">1 1.70</button><button onclick="pick(3.8)">X 3.80</button><button onclick="pick(4.2)">2 4.20</button></div>
-<div class="card"><b>🔵 Inter vs Juventus ⚫⚪</b><br><button onclick="pick(2.2)">1 2.20</button><button onclick="pick(3.1)">X 3.10</button><button onclick="pick(3.3)">2 3.30</button></div>
-<div class="card"><b>🔵 PSG vs Marseille ⚪</b><br><button onclick="pick(1.55)">1 1.55</button><button onclick="pick(4)">X 4.00</button><button onclick="pick(5.5)">2 5.50</button></div>
-<div class="card"><b>🟢 Gor Mahia vs AFC Leopards 🔵</b><br><button onclick="pick(2.3)">1 2.30</button><button onclick="pick(3)">X 3.00</button><button onclick="pick(3.1)">2 3.10</button></div>
-<div class="card"><b>🟡 Tusker vs Bandari 🔵</b><br><button onclick="pick(2)">1 2.00</button><button onclick="pick(3.1)">X 3.10</button><button onclick="pick(3.8)">2 3.80</button></div>
-<div class="card"><b>🔴 Shabana vs Kakamega Homeboyz 🟡</b><br><button onclick="pick(2.6)">1 2.60</button><button onclick="pick(3)">X 3.00</button><button onclick="pick(2.7)">2 2.70</button></div>
-<div class="card"><b>🧾 Bet Slip</b><p id="slip">Pick a team</p><input id="stake" value="100"><button onclick="place()">PLACE BET</button><p id="bm"></p></div>
-<h2>🎮 Casino Games</h2>
-<div class="card"><h3>✈️ Aviator</h3><p id="av" class="big">✈️ 1.00x</p><input id="avb" value="50"><button onclick="fly()">Fly 🚀</button><button onclick
+<style>body{font-family:Arial;background:#0b1f14;color:#fff;padding:10px}h1,h2{color:#00e676;text-align:center}button{background:#00c853;color:#fff;border:0;padding:10px;margin:4px;border-radius:8px;font-weight:bold}.card{background:#143d24;padding:12px;margin:10px 0;border-radius:12px}input{padding:10px;width:55px;border-radius:8px;border:0}#bal{color:#ffeb3b;text-align:center;font-size:20px}.big{font-size:32px;text-align:center}</style></head><body>
+<h1>⚽ BISMAROO BETTING 🏆</h1><div id="bal">💰 1000 pts</div>
+<h2>⚽ Sports</h2><div id="matches"></div>
+<div class="card"><b>🧾 Bet Slip</b><p id="slip">Pick team</p><input id="stake" value="100"><button onclick="place()">PLACE BET</button><p id="bm"></p></div>
+<h2>🎮 Casino</h2>
+<div class="card"><h3>✈️ Aviator</h3><p id="av" class="big">✈️1.00x</p><input id="avb" value="50"><button onclick="fly()">Fly🚀</button><button onclick="cash()">Cash💵</button><p id="avm"></p></div>
+<div class="card"><h3>🎰 Slot</h3><p id="so" class="big">🍒🍋🔔</p><input id="slb" value="50"><button onclick="slot()">Spin</button><p id="sm"></p></div>
+<div class="card"><h3>🎲 Dice 1-6</h3><input id="dib" value="50"><input id="dig" value="3"><button onclick="dice()">Roll</button><p id="dm"></p></div>
+<div class="card"><h3>🪙 Coin / 🎡 Roulette</h3><input id="cob" value="50"><button onclick="two('cob','cm')">Heads</button><button onclick="two('cob','cm')">Tails</button><button onclick="two('cob','cm')">🔴</button><button onclick="two('cob','cm')">⚫</button><p id="cm"></p></div>
+<div class="card"><h3>⚽ Penalty</h3><input id="peb" value="50"><button onclick="pen()">Left</button><button onclick="pen()">Center</button><button onclick="pen()">Right</button><p id="pm"></p></div>
+<div class="card"><h3>🃏 Blackjack</h3><input id="bjb" value="50"><button onclick="bj1()">Deal</button><button onclick="bj2()">Hit</button><button onclick="bj3()">Stand</button><p id="bjm"></p></div>
+<div class="card"><h3>💣 Mines</h3><input id="mib" value="50"><button onclick="mine1()">Start</button><div id="grid"></div><button onclick="mine3()">Cash💵</button><p id="mm"></p></div>
+<div class="card"><h3>🎡 Wheel</h3><p id="wo" class="big">🎡</p><input id="whb" value="50"><button onclick="wheel()">Spin</button><p id="wm"></p></div>
+<script>
+var bal=1000,odd=1,avx=1,timer=0,avbet=0,bj=0,bjbet=0,mibet=0,safe=0,bomb=0;
+var M=[["Arsenal-Chelsea",2.1,3.2,3.4],["ManCity-Liverpool",1.95,3.4,3.6],["ManU-Tottenham",2.5,3.4,2.7],["Real-Barcelona",2.4,3.3,2.8],["Bayern-Dortmund",1.7,3.8,4.2],["Inter-Juventus",2.2,3.1,3.3],["PSG-Marseille",1.55,4,5.5],["GorMahia-Leopards",2.3,3,3.1],["Tusker-Bandari",2,3.1,3.8],["Shabana-Homeboyz",2.6,3,2.7],["Newcastle-Villa",2.2,3.4,3],["Napoli-Milan",2.3,3.2,3.1]];
+function g(i){return document.getElementById(i)}
+var h="",i=0;while(i<M.length){var m=M[i];h=h+"<div class=card><b>⚽ "+m[0]+"</b><br><button onclick=pick("+m[1]+")>1 "+m[1]+"</button><button onclick=pick("+m[2]+")>X "+m[2]+"</button><button onclick=pick("+m[3]+")>2 "+m[3]+"</button></div>";i=i+1}
+g("matches").innerHTML=h;
+function upd(){g("bal").innerHTML="💰 "+bal+" pts"}
+function take(i){var b=parseInt(g(i).value);if(b>bal){alert("No points");return 0}bal=bal-b;upd();return b}
+function give(n){bal=bal+Math.floor(n);upd()}
+function pick(o){odd=o;g("slip").innerHTML="Odds "+o}
+function place(){var s=take("stake");if(s==0)return;if(Math.random()*odd>1)g("bm").innerHTML="😢Lost";else{give(s*odd);g("bm").innerHTML="🎉WON "+Math.floor(s*odd)}}
+function fly(){if(timer)return;avbet=take("avb");if(avbet==0)return;avx=1;var c=1+Math.random()*5;timer=setInterval(function(){avx=avx+0.05;g("av").innerHTML="✈️"+avx.toFixed(2)+"x";if(avx>c){clearInterval(timer);timer=0;g("avm").innerHTML="💥Crashed"}},100)}
+function cash(){if(timer==0)return;clearInterval(timer);timer=0;give(avbet*avx);g("avm").innerHTML="🎉Cashed "+Math.floor(avbet*avx)}
+function slot(){var b=take("slb");if(b==0)return;var e=["🍒","🍋","🔔","⭐"],a=e[Math.floor(Math.random()*4)],c=e[Math.floor(Math.random()*4)],d=e[Math.floor(Math.random()*4)];g("so").innerHTML=a+c+d;if(a==c){give(b*3);g("sm").innerHTML="🎉Won"}else g("sm").innerHTML="😢Lost"}
+function dice(){var b=take("dib");if(b==0)return;var r=1+Math.floor(Math.random()*6);if(r==g("dig").value){give(b*5);g("dm").innerHTML="🎲"+r+"🎉Won"}else g("dm").innerHTML="🎲"+r+"😢Lost"}
+function two(i,o){var b=take(i);if(b==0)return;if(Math.random()>0.5){give(b*2);g(o).innerHTML="🎉Won"}else g(o).innerHTML="😢Lost"}
+function pen(){var b=take("peb");if(b==0)return;if(Math.random()>0.33){give(b*2);g("pm").innerHTML="⚽GOAL"}else g("pm").innerHTML="🧤Saved"}
+function bj1(){bjbet=take("bjb");bj=10+Math.floor(Math.random()*10);g("bjm").innerHTML="You "+bj}
+function bj2(){bj=bj+2+Math.floor(Math.random()*9);g("bjm").innerHTML=bj>21?"💥Bust "+bj:"You "+bj}
+function bj3(){var d=16+Math.floor(Math.random()*6);if(bj>d){give(bjbet*2);g("bjm").innerHTML="🎉Won "+bj+"-"+d}else g("bjm").innerHTML="😢Lost "+bj+"-"+d}
+function mine1(){mibet=take("mib");safe=0;bomb=Math.floor(Math.random()*9);var x="",j=0;while(j!=9){x=x+"<button onclick=mine2("+j+",this)>?</button>";j=j+1;if(j%3==0)x=x+"<br>"}g("grid").innerHTML=x}
+function mine2(i,b){b.disabled=true;if(i==bomb){b.innerHTML="💣";g("mm").innerHTML="💥BOOM";mibet=0}else{b.innerHTML="💎";safe=safe+1;g("mm").innerHTML="Safe "+safe}}
+function mine3(){if(mibet==0)return;give(mibet*(1+safe*0.5));g("mm").innerHTML="🎉Cashed";mibet=0}
+function wheel(){var b=take("whb");if(b==0)return;var m=[0,2,0,3,0,5][Math.floor(Math.random()*6)];g("wo").innerHTML=m+"x";if(m>0){give(b*m);g("wm").innerHTML="🎉Won"}else g("wm").innerHTML="😢Lost"}
+upd();
+</script></body></html>
