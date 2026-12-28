@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bismaroo Betting</title>
+<style>
+body{font-family:Arial;background:#0b1220;color:white;margin:0;padding:15px}
+h1{color:#00e676;text-align:center}
+.card{background:#16213a;padding:15px;margin:12px 0;border-radius:12px}
+button{background:#1e2d4d;color:white;border:1px solid #00e676;padding:10px;border-radius:8px;margin:4px}
+button.sel{background:#00e676;color:black;font-weight:bold}
+input{padding:10px;width:90px;border-radius:8px}
+#place{background:#00e676;color:black;font-weight:bold;width:100%;padding:14px}
+</style></head><body>
+<h1>⚽ BISMAROO BETTING</h1>
+<p style="text-align:center">Free points only. No real money.</p>
+<h3>Balance: <span id="bal">1000</span> pts</h3>
+<div id="matches"></div>
+<div class="card"><h3>Bet Slip</h3>
+<p id="slip">Tap odds to select</p>
+Stake: <input id="stake" type="number" value="100">
+<p>Possible win: <b id="win">0</b> pts</p>
+<button id="place" onclick="placeBet()">PLACE BET</button>
+<p id="msg"></p></div>
+<script>
+let balance=1000,selected=null;
+let games=[
+["Arsenal","Chelsea",2.10,3.20,3.40],
+["Man City","Liverpool",2.30,3.10,3.00],
+["Gor Mahia","AFC Leopards",2.50,3.00,2.80],
+["Real Madrid","Barcelona",2.60,3.30,2.50]
+]
+  let box=document.getElementById("matches");
+games.forEach(function(g){
+box.innerHTML+='<div class="card"><b>'+g[0]+' vs '+g[1]+'</b><br>'
++'<button onclick="pick(this,\''+g[0]+'\','+g[2]+')">1<br>'+g[2].toFixed(2)+'</button>'
++'<button onclick="pick(this,\'Draw\','+g[3]+')">X<br>'+g[3].toFixed(2)+'</button>'
++'<button onclick="pick(this,\''+g[1]+'\','+g[4]+')">2<br>'+g[4].toFixed(2)+'</button></div>';
+});
+function pick(btn,name,odd){
+document.querySelectorAll("button").forEach(b=>b.classList.remove("sel"));
+btn.classList.add("sel");
+selected={name:name,odd:odd};update();
+}
+function update(){
+if(!selected)return;
+let s=+document.getElementById("stake").value||0;
+document.getElementById("slip").innerText=selected.name+" @ "+selected.odd.toFixed(2);
+document.getElementById("win").innerText=Math.round(s*selected.odd);
+}
+document.getElementById("stake").oninput=update;
+  function placeBet(){
+let s=+document.getElementById("stake").value;
+if(!selected)return alert("Select odds first");
+if(s>balance||s<=0)return alert("Invalid stake");
+balance-=s;
+let won=Math.random()<1/selected.odd;
+if(won){
+let payout=Math.round(s*selected.odd);
+balance+=payout;
+document.getElementById("msg").innerText="WON! +"+payout+" pts";
+}else{
+document.getElementById("msg").innerText="Lost "+s+" pts. Try again!";
+}
+document.getElementById("bal").innerText=balance;
+}
+</script></body></html>
