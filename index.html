@@ -29,3 +29,15 @@ function pick(i,l,o,b){if(slip.some(function(s){return s.i==i})){alert("Picked")
 function hist(s){var a=JSON.parse(localStorage.hist||"[]");a.unshift(s);localStorage.hist=JSON.stringify(a.slice(0,10));showHist()}
 function showHist(){var a=JSON.parse(localStorage.hist||"[]");g("hist").innerHTML=a.join("<br>")||"No bets"}
 function place(){if(!slip.length)return alert("Pick");var s=take("stake");if(!s)return;var t=total();if(Math.random()*t>1){g("bm").innerHTML="😢Lost";hist("😢"+slip.length+" games lost "+s)}else{give(s*t);g("bm").innerHTML="🎉WON "+Math.floor(s*t);hist("🎉"+slip.length+" games won "+Math.floor(s*t))}slip=[];g("slip").innerHTML="Pick teams"}
+function g(i){return document.getElementById(i)}
+var h="";M.forEach(function(m,i){h+="<div class=card><b>⚽"+m[0]+"</b><br><button onclick=pick("+i+",1,"+m[1]+",this)>1 "+m[1]+"</button><button onclick=pick("+i+",'X',"+m[2]+",this)>X "+m[2]+"</button><button onclick=pick("+i+",2,"+m[3]+",this)>2 "+m[3]+"</button></div>"});
+g("matches").innerHTML=h;
+function upd(){localStorage.bal=bal;g("bal").innerHTML="💰"+bal+" pts";var n=localStorage.name||"You";g("hi").innerHTML="👋"+n;g("board").innerHTML="🥇"+n+" "+bal+"<br>🥈Brian 850<br>🥉Kevin 700<br>4.Mary 500"}
+function saveName(){localStorage.name=g("name").value;upd()}
+function take(i){var b=+g(i).value;if(b>bal){alert("No points");return 0}bal-=b;upd();return b}
+function give(n){bal+=Math.floor(n);upd()}
+function total(){var t=1;slip.forEach(function(s){t*=s.o});return t}
+function pick(i,l,o,b){if(slip.some(function(s){return s.i==i})){alert("Picked");return}slip.push({i:i,o:o,t:M[i][0]+" "+l});b.className="sel";g("slip").innerHTML=slip.map(function(s){return s.t}).join("<br>")+"<br><b>Odds "+total().toFixed(2)+"</b>"}
+function hist(s){var a=JSON.parse(localStorage.hist||"[]");a.unshift(s);localStorage.hist=JSON.stringify(a.slice(0,10));showHist()}
+function showHist(){var a=JSON.parse(localStorage.hist||"[]");g("hist").innerHTML=a.join("<br>")||"No bets"}
+function place(){if(!slip.length)return alert("Pick");var s=take("stake");if(!s)return;var t=total();if(Math.random()*t>1){g("bm").innerHTML="😢Lost";hist("😢"+slip.length+" games lost "+s)}else{give(s*t);g("bm").innerHTML="🎉WON "+Math.floor(s*t);hist("🎉"+slip.length+" games won "+Math.floor(s*t))}slip=[];g("slip").innerHTML="Pick teams"}
