@@ -31,36 +31,33 @@ Stake: <input id="stake" type="number" value="100">
 <button style="width:100%" onclick="placeBet()">PLACE BET</button>
 <p id="msg"></p></div>
 <script>
-let balance=+localStorage.getItem("bal")||1000,selected=null;
-http://document.getElementById("bal").innerText=balance;
+let balance=1000,selName="",selOdd=0,prev=null;
 function pick(btn,name,odd){
-let all=document.querySelectorAll(".odd");
-for(let i=0;i<all.length;i++)all[i].classList.remove("sel");
-http://btn.classList.add("sel");
-selected={name:name,odd:odd};
-update();
+if(prev)prev["classList"]["remove"]("sel");
+btn["classList"]["add"]("sel");prev=btn;
+selName=name;selOdd=odd;update();
 }
 function update(){
-if(!selected)return;
-let s=+document.getElementById("stake").value||0;
-http://document.getElementById("slip").innerText=selected.name+" @ "+selected.odd.toFixed(2);
-http://document.getElementById("win").innerText=Math.round(s_selected.odd);
+if(selOdd==0)return;
+let s=+stake["value"];
+slip["innerText"]=selName+" @ "+selOdd;
+win["innerText"]=Math["round"](s/(1/selOdd));
 }
-http://document.getElementById("stake").oninput=update;
+stake["oninput"]=update;
 function placeBet(){
-let s=+document.getElementById("stake").value||0;
-if(!selected)return alert("Select odds first");
-if(s>balance||s<=0)return alert("Invalid stake");
-balance-=s;
-if(Math.random()<1/selected.odd){
-let payout=Math.round(s_selected.odd);
-balance+=payout;
-http://document.getElementById("msg").innerText="WON! +"+payout+" pts";
+let s=+stake["value"];
+if(selOdd==0)return alert("Select odds first");
+if(s>balance)return alert("Invalid stake");
+if(s<1)return alert("Invalid stake");
+balance=balance-s;
+if(Math["random"]()<1/selOdd){
+let payout=Math["round"](s/(1/selOdd));
+balance=balance+payout;
+msg["innerText"]="WON! +"+payout+" pts";
 }else{
-http://document.getElementById("msg").innerText="Lost "+s+" pts. Try again!";
+msg["innerText"]="Lost "+s+" pts. Try again!";
 }
-http://document.getElementById("bal").innerText=balance;
-http://localStorage.setItem("bal",balance);
+bal["innerText"]=balance;
 }
 </script>
 </body></html>
