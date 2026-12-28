@@ -65,4 +65,20 @@ document.getElementById("msg").innerText="Lost "+s+" pts. Try again!";
 }
 document.getElementById("bal").innerText=balance;
 }
+</script>
+
+<script>
+let today=new Date().toISOString().slice(0,10);
+fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=${today}&s=Soccer`)
+.then(r=>r.json()).then(data=>{
+if(!data.events)return;
+data.events.slice(0,20).forEach(g=>{
+let t=g.strEvent.split(" vs ");
+if(t.length<2)return;
+box.innerHTML+='<div class="card"><b>'+t[0]+' vs '+t[1]+'</b><br>'
++'<button onclick="pick(this,\''+t[0]+'\',2.10)">1<br>2.10</button>'
++'<button onclick="pick(this,\'Draw\',3.20)">X<br>3.20</button>'
++'<button onclick="pick(this,\''+t[1]+'\',3.40)">2<br>3.40</button></div>';
+});
+});
 </script></body></html>
