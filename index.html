@@ -29,3 +29,19 @@ function pick(i,l,o,b){if(slip.some(function(s){return s.i==i})){alert("Picked")
 function hist(s){var a=JSON.parse(localStorage.hist||"[]");a.unshift(s);localStorage.hist=JSON.stringify(a.slice(0,10));showHist()}
 function showHist(){var a=JSON.parse(localStorage.hist||"[]");g("hist").innerHTML=a.join("<br>")||"No bets"}
 function place(){if(!slip.length)return alert("Pick");var s=take("stake");if(!s)return;var t=total();if(Math.random()*t>1){g("bm").innerHTML="😢Lost";hist("😢"+slip.length+" games lost "+s)}else{give(s*t);g("bm").innerHTML="🎉WON "+Math.floor(s*t);hist("🎉"+slip.length+" games won "+Math.floor(s*t))}slip=[];g("slip").innerHTML="Pick teams"}
+function fly(){if(timer)return;avbet=take("avb");if(!avbet)return;avx=1;var c=1+Math.random()*5;timer=setInterval(function(){avx+=.05;g("av").innerHTML=avx.toFixed(2)+"x";if(avx>c){clearInterval(timer);timer=0;g("avm").innerHTML="💥Crashed"}},100)}
+function cash(){if(!timer)return;clearInterval(timer);timer=0;give(avbet*avx);g("avm").innerHTML="🎉"+Math.floor(avbet*avx)}
+function slot(){var b=take("slb");if(!b)return;var e=["🍒","🍋","🔔","⭐"],a=e[Math.random()*4|0],c=e[Math.random()*4|0],d=e[Math.random()*4|0];g("so").innerHTML=a+c+d;if(a==c){give(b*3);g("sm").innerHTML="🎉Won"}else g("sm").innerHTML="😢Lost"}
+function dice(){var b=take("dib");if(!b)return;var r=1+(Math.random()*6|0);g("dm").innerHTML="🎲"+r;if(r==g("dig").value)give(b*5)}
+function two(){var b=take("dib");if(b&&Math.random()>.5){give(b*2);g("dm").innerHTML="🎉Won"}else g("dm").innerHTML="😢Lost"}
+function pen(){var b=take("dib");if(b&&Math.random()>.33){give(b*2);g("dm").innerHTML="⚽GOAL"}else g("dm").innerHTML="🧤Saved"}
+function bj1(){bjbet=take("bjb");bj=10+(Math.random()*10|0);g("bjm").innerHTML=bj}
+function bj2(){bj+=2+(Math.random()*9|0);g("bjm").innerHTML=bj>21?"Bust "+bj:bj}
+function bj3(){var d=16+(Math.random()*6|0);if(bj>d){give(bjbet*2);g("bjm").innerHTML="🎉"+bj+"-"+d}else g("bjm").innerHTML="😢"+bj+"-"+d}
+function mine1(){mibet=take("mib");safe=0;bomb=Math.random()*9|0;var x="";for(var j=0;j<9;j++){x+="<button onclick=mine2("+j+",this)>?</button>";if(j%3==2)x+="<br>"}g("grid").innerHTML=x}
+function mine2(i,b){b.disabled=1;if(i==bomb){b.innerHTML="💣";mibet=0;g("mm").innerHTML="💥"}else{b.innerHTML="💎";safe++;g("mm").innerHTML="Safe "+safe}}
+function mine3(){if(mibet)give(mibet*(1+safe*.5));mibet=0}
+function wheel(){var b=take("whb");if(!b)return;var m=[0,2,0,3,0,5][Math.random()*6|0];g("wo").innerHTML=m+"x";if(m)give(b*m)}
+if(localStorage.day!=new Date().toDateString()){localStorage.day=new Date().toDateString();bal+=100;g("daily").innerHTML="🎁Daily +100"}
+upd();showHist();
+</script></body></html>
