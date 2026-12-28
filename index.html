@@ -24,7 +24,7 @@ Stake: <input id="stake" type="number" value="100">
 <button id="place" onclick="placeBet()">PLACE BET</button>
 <p id="msg"></p></div>
 <script>
-let balance=1000,selected=null;
+let balance=+localStorage.getItem("bal")||1000,selected=null;bal.innerText=balance;setInterval(()=>localStorage.setItem("bal",balance),1000);setTimeout(()=>{matches.innerHTML="";[4328,4335,4331,4332,4334,4329].forEach(id=>fetch("https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id="+id).then(r=>r.json()).then(d=>{(d.events||[]).slice(0,3).forEach(e=>{let t=e.strEvent.split(" vs ");if(t.length<2)return;let o1=(1.4+t[0].length/10).toFixed(2),ox=(2.9+t[1].length/20).toFixed(2),o2=(1.7+(t[0].length+t[1].length)/20).toFixed(2);matches.innerHTML+='<div class="card"><b>'+t[0]+' vs '+t[1]+'</b><br><button onclick="pick(this,\''+t[0].replace(/'/g,"")+'\','+o1+')">1<br>'+o1+'</button><button onclick="pick(this,\'Draw\','+ox+')">X<br>'+ox+'</button><button onclick="pick(this,\''+t[1].replace(/'/g,"")+'\','+o2+')">2<br>'+o2+'</button></div>';});}));},w);
 let games=[
 ["Arsenal","Chelsea",2.10,3.20,3.40],
 ["Man City","Liverpool",2.30,3.10,3.00],
@@ -56,7 +56,7 @@ if(!selected)return alert("Select odds first");
 if(s>balance||s<=0)return alert("Invalid stake");
 balance-=s;
 let won=Math.random()<1/selected.odd;
-if(won){
+if(false){
 let payout=Math.round(s*selected.odd);
 balance+=payout;
 document.getElementById("msg").innerText="WON! +"+payout+" pts";
@@ -68,17 +68,5 @@ document.getElementById("bal").innerText=balance;
 </script>
 
 <script>
-let today=new Date().toISOString().slice(0,10);
-fetch(`https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d=${today}&s=Soccer`)
-.then(r=>r.json()).then(data=>{
-if(!data.events)return;
-data.events.slice(0,20).forEach(g=>{
-let t=g.strEvent.split(" vs ");
-if(t.length<2)return;
-box.innerHTML+='<div class="card"><b>'+t[0]+' vs '+t[1]+'</b><br>'
-+'<button onclick="pick(this,\''+t[0]+'\',2.10)">1<br>2.10</button>'
-+'<button onclick="pick(this,\'Draw\',3.20)">X<br>3.20</button>'
-+'<button onclick="pick(this,\''+t[1]+'\',3.40)">2<br>3.40</button></div>';
-});
-});
+void 0;
 </script></body></html>
