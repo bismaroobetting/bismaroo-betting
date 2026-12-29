@@ -77,3 +77,21 @@ balance+=w;showBal();aviMsg.textContent='🎉 Cashed '+w+' pts at '+aviMult.toFi
 let spinning=false;
 function spin(){let s=+slotStake.value;if(s>balance||spinning)return;spinning=true;balance-=s;showBal();
 slot.classList.remove('jackpot');slotMsg.textContent='Spinning...';
+let mineSet=new Set(),mineOpen=0,mineBet=0,mineOn=false,tiles=[];
+function mineMult(){return 1+mineOpen*0.4}
+function startMines(){mineBet=+mineStake.value;if(mineBet>balance)return;balance-=mineBet;showBal();
+mineSet=new Set();while(mineSet.size<5)mineSet.add(Math.floor(Math.random()*25));
+mineOpen=0;mineOn=true;mines.innerHTML='';tiles=[];mineMsg.textContent='Pick safe boxes';
+mineBar.textContent='Multiplier 1.00x | Win '+mineBet+' pts';
+for(let i=0;i<25;i++){let b=document.createElement('button');b.className='tile';b.textContent='?';tiles.push(b);
+b.onclick=()=>{if(!mineOn||b.disabled)return;b.disabled=true;
+if(mineSet.has(i)){mineOn=false;mineMsg.textContent='BOOM! Lost '+mineBet;
+tiles.forEach((t,j)=>{if(mineSet.has(j)){t.textContent='💣';t.classList.add('bomb')}})}
+else{b.textContent='💎';b.classList.add('safe');mineOpen++;
+mineBar.textContent='Multiplier '+mineMult().toFixed(2)+'x | Win '+Math.round(mineBet*mineMult())+' pts';
+mineMsg.textContent='Safe! Cash out or continue?'}};
+mines.appendChild(b)}}
+function cashMines(){if(!mineOn||!mineOpen)return;mineOn=false;let w=Math.round(mineBet*mineMult());
+balance+=w;showBal();mineMsg.textContent='Cashed '+w+' pts';
+tiles.forEach((t,j)=>{if(mineSet.has(j))t.textContent='💣'})}
+</script></body></html>
