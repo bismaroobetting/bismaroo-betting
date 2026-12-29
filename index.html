@@ -12,9 +12,9 @@ button.sel{background:#ff9800}input{padding:10px;width:80px;font-size:16px}.big{
 td,th{padding:5px;text-align:center}td:nth-child(2){text-align:left}tr:nth-child(even){background:#e8f5e9}.live{color:red;font-weight:bold}
 .lineup{background:#fff;color:#000;padding:10px;border-radius:10px;margin-top:8px;font-size:14px}</style></head><body>
 <h1>⚽ Bismaroo Betting</h1><p>Balance: <b id="bal"></b> pts</p>
-<div><button onclick="load()">🌍 All / Live</button><button onclick="league(4328)">🏴 Premier</button>
-<button onclick="league(4480)">⭐ UCL</button><button onclick="league(4335)">🇪🇸 LaLiga</button>
-<button onclick="league(4332)">🇮🇹 SerieA</button><button onclick="league(4331)">🇩🇪 Bundesliga</button></div>
+<div><button onclick="load()">🌍 All / Live</button><button onclick="league(4328,'eng.1')">🏴 Premier</button>
+<button onclick="league(4480,'uefa.champions')">⭐ UCL</button><button onclick="league(4335,'esp.1')">🇪🇸 LaLiga</button>
+<button onclick="league(4332,'ita.1')">🇮🇹 SerieA</button><button onclick="league(4331,'ger.1')">🇩🇪 Bundesliga</button></div>
 <div id="box">Loading...</div><div id="tbl"></div>
 <div class="game"><h3>✈️ Aviator</h3><div id="sky"><div id="avi">1.00x</div><div id="plane">✈️</div></div>
 Stake <input id="aS" type="number" value="10"><button onclick="startA()">Start</button><button onclick="cashA()">Cash Out</button><p id="aM"></p></div>
@@ -40,21 +40,21 @@ let lb=document.createElement('button');lb.textContent='👥 Lineup';let ld=docu
 lb.onclick=()=>lineup(e.idEvent,ld);d.appendChild(lb);d.appendChild(ld);box.appendChild(d)}
 async function lineup(id,el){el.className='lineup';el.textContent='Loading lineup...';
 try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/lookuplineup.php?id='+id),j=await r.json();
-if(j.lineup&&j.lineup.length){el.innerHTML=j.lineup.map(p=>(p.strPosition||'')+' - <b>'+p.strPlayer+'</b> ('+(p.strTeam||'')+')').join('<br>')}
+if(j.lineup&&j.lineup.length)el.innerHTML=j.lineup.map(p=>(p.strPosition||'')+' - <b>'+p.strPlayer+'</b>').join('<br>');
 else el.textContent='Lineup not out yet. Check 1 hour before game.'}catch(e){el.textContent='Lineup not available'}}
 async function load(){box.innerHTML='Loading live...';tbl.innerHTML='';let c=0;
 for(let i=0;i<2;i++){let d=new Date();d.setDate(d.getDate()+i);let s=d.toISOString().slice(0,10);
 try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d='+s+'&s=Soccer'),j=await r.json();
 (j.events||[]).forEach(e=>{addM(e);c++})}catch(e){}}if(!c)box.textContent='No games'}
-async function league(id){box.innerHTML='Loading league...';tbl.innerHTML='';
+function st(a,n){let x=a.find(s=>s.name==n);return x?x.displayValue:0}
+async function league(id,code){box.innerHTML='Loading league...';tbl.innerHTML='Loading table...';
 try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id='+id),j=await r.json();
 box.innerHTML='';(j.events||[]).forEach(addM);if(!j.events)box.textContent='No upcoming games'}catch(e){box.textContent='Error'}
-let y=new Date().getFullYear(),m=new Date().getMonth(),season=(m>=6?y:y-1)+'-'+(m>=6?y+1:y);
-try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l='+id+'&s='+season),j=await r.json();
-if(j.table){let h='<h3>📊 Full Table</h3><table><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>';
-j.table.forEach((t,i)=>{let gf=+t.intGoalsFor||0,ga=+t.intGoalsAgainst||0;
-h+='<tr><td>'+(i+1)+'</td><td>'+t.strTeam+'</td><td>'+(t.intPlayed||0)+'</td><td>'+(t.intWin||0)+'</td><td>'+(t.intDraw||0)+'</td><td>'+(t.intLoss||0)+'</td><td>'+gf+'</td><td>'+ga+'</td><td>'+(gf-ga)+'</td><td><b>'+t.intPoints+'</b></td></tr>'});
-tbl.innerHTML=h+'</table>'}}catch(e){}}
+try{let r=await fetch('https://site.api.espn.com/apis/v2/sports/soccer/'+code+'/standings'),j=await r.json();
+let en=j.children[0].standings.entries;
+let h='<h3>📊 Full Table</h3><table><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>';
+en.forEach((t,i)=>{let a=t.stats;h+='<tr><td>'+(i+1)+'</td><td>'+t.team.displayName+'</td><td>'+st(a,'gamesPlayed')+'</td><td>'+st(a,'wins')+'</td><td>'+st(a,'ties')+'</td><td>'+st(a,'losses')+'</td><td>'+st(a,'pointsFor')+'</td><td>'+st(a,'pointsAgainst')+'</td><td>'+st(a,'pointDifferential')+'</td><td><b>'+st(a,'points')+'</b></td></tr>'});
+tbl.innerHTML=h+'</table>'}catch(e){tbl.textContent='Table error'}}
 load();
 function tO(){let a=Object.values(picks);return a.length?a.reduce((x,p)=>x*p.odds,1):0}
 function upd(){let a=Object.values(picks);pick.innerHTML=a.length?a.map(p=>p.name+' @ '+p.odds).join('<br>'):'No selection';
