@@ -7,7 +7,7 @@ button.sel{background:#ff9800}input{padding:10px;width:80px;font-size:16px}.big{
 #slip{background:#fff;color:#000;padding:15px;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tile{background:#263238;height:55px;font-size:24px}.tile.safe{background:#00c853}.tile.bomb{background:red}
 #sky{background:linear-gradient(#87ceeb,#e0f7ff);height:180px;border-radius:12px;position:relative;overflow:hidden}
-#plane{font-size:45px;position:absolute;left:5%;bottom:10%}#avi{font-size:42px;font-weight:bold;text-align:center;text-shadow:2px 2px 4px #000;position:relative;z-index:2}
+#plane{font-size:45px;position:absolute;left:5%;bottom:10%}#avi{font-size:42px;font-weight:bold;text-align:center;position:relative;z-index:2}
 #avi.red{color:red}#slot{background:#000;border:4px solid gold;border-radius:15px;padding:20px;letter-spacing:12px}
 #slot.jackpot{background:gold;color:#000}#mineBar{background:#000;color:#00e676;padding:10px;border-radius:10px;text-align:center;font-weight:bold}
 #tbl{overflow-x:auto}table{width:100%;background:#fff;color:#000;border-radius:10px;font-size:13px;border-collapse:collapse}
@@ -15,9 +15,9 @@ td,th{padding:5px;text-align:center}td:nth-child(2){text-align:left}tr:nth-child
 .lineup{background:#fff;color:#000;padding:10px;border-radius:10px;margin-top:8px;font-size:14px}.x{background:red;float:right;padding:6px 12px}
 .redb{background:red}.blackb{background:#000;border:1px solid #fff}.greenb{background:green}</style></head><body>
 <h1>⚽ Bismaroo Betting</h1><p>Balance: <b id="bal"></b> pts</p>
-<input id="q" placeholder="🔍 Search team e.g. Arsenal, Chelsea, Man City" oninput="searchTeam()">
-<div id="btns"></div>
-<div id="box">Loading...</div><div id="tbl"></div>
+<button onclick="shareWA()">📲 Share WhatsApp</button><button onclick="poster()">🖼️ Download Poster</button>
+<input id="q" placeholder="🔍 Search team e.g. Arsenal, Chelsea, Manchester" oninput="searchTeam()">
+<div id="btns"></div><div id="box">Loading...</div><div id="tbl"></div>
 <div class="game"><h3>✈️ Aviator</h3><div id="sky"><div id="avi">1.00x</div><div id="plane">✈️</div></div>
 Stake <input id="aS" type="number" value="10"><button onclick="startA()">Start</button><button onclick="cashA()">Cash Out</button><p id="aM"></p></div>
 <div class="game"><h3>🎰 Slot</h3><div class="big" id="slot">🍒 🍋 ⭐</div>
@@ -34,7 +34,9 @@ Stake <input id="rS" type="number" value="10"><button class="redb" onclick="roul
 <button class="blackb" onclick="roulette(1)">Black</button><button class="greenb" onclick="roulette(2)">Green</button><p id="rM"></p></div>
 <div id="slip"><h3>Bet Slip Multi</h3><p id="pick">No selection</p>Stake <input id="stake" type="number" value="10">
 <p>Odds <b id="total">0</b> Win <b id="win">0</b></p><button onclick="place()">Place Bet</button>
-<button onclick="balance=1000;showB()">Reset</button><p id="msg"></p></div>
+<button onclick="balance=1000;showB()">Reset</button><p id="msg"></p>
+<h3>🧾 My Bets History</h3><div id="bets">No bets yet</div>
+<button onclick="clearBets()">🗑️ Clear History</button></div>
 <script>
 let balance=+localStorage.getItem('bal')||1000,picks={},cats={};
 let LEAGUES=[['🏴 Premier League','eng.1'],['⭐ Champions League','uefa.champions'],['🇪🇸 LaLiga','esp.1'],
@@ -45,7 +47,7 @@ LEAGUES.forEach(L=>{let b=document.createElement('button');b.textContent=L[0];b.
 function showB(){bal.textContent=balance;localStorage.setItem('bal',balance)}showB();
 function closeTbl(){tbl.innerHTML=''}
 function closeLine(x){x.parentElement.innerHTML='';x.parentElement.className=''}
-function searchTeam(){let s=q.value.toLowerCase();document.querySelectorAll('.match').forEach(m=>{
+function searchTeam(){let s=q.value.toLowerCase().trim();document.querySelectorAll('.match').forEach(m=>{
 m.style.display=m.textContent.toLowerCase().includes(s)?'':'none'});
 Object.values(cats).forEach(c=>{let any=[...c.d.children].some(m=>m.style.display!='none');
 c.h.style.display=any?'':'none';c.d.style.display=any?'':'none'})}
@@ -54,13 +56,19 @@ function catBox(name){if(cats[name])return cats[name].d;let h=document.createEle
 let d=document.createElement('div');box.appendChild(h);box.appendChild(d);cats[name]={h:h,d:d};return d}
 function fmt(d){return d.toISOString().slice(0,10).replaceAll('-','')}
 function range(days){let a=new Date(),b=new Date();b.setDate(b.getDate()+days);return fmt(a)+'-'+fmt(b)}
+function pickBtn(d,k,label,odds,name){let x=document.createElement('button');x.textContent=label+' '+odds;
+x.onclick=()=>{if(picks[k]&&picks[k].btn==x){delete picks[k];x.classList.remove('sel')}
+else{if(picks[k])picks[k].btn.classList.remove('sel');picks[k]={name:name,odds:+odds,btn:x};x.classList.add('sel')}upd()};
+d.appendChild(x)}
 function addM(e,name,code){let c=e.competitions[0],home=c.competitors.find(x=>x.homeAway=='home'),away=c.competitors.find(x=>x.homeAway=='away');
 if(!home||!away)return 0;let a=home.team.displayName,b=away.team.displayName,o=od(a+b),d=document.createElement('div');d.className='match';
 let st=e.status.type,sc=st.state!='pre'?' <span class="live">'+home.score+'-'+away.score+' '+st.shortDetail+'</span>':'';
 d.innerHTML='<b>'+a+' vs '+b+'</b>'+sc+'<br><small>📅 '+new Date(e.date).toLocaleString()+'</small><br>';
-['1','X','2'].forEach((t,i)=>{let x=document.createElement('button');x.textContent=t+' '+o[i];x.onclick=()=>{let k=e.id;
-if(picks[k]&&picks[k].btn==x){delete picks[k];x.classList.remove('sel')}else{if(picks[k])picks[k].btn.classList.remove('sel');
-picks[k]={name:t=='1'?a:t=='2'?b:'Draw',odds:+o[i],btn:x};x.classList.add('sel')}upd()};d.appendChild(x)});
+pickBtn(d,e.id+'1','1',o[0],a);pickBtn(d,e.id+'1','X',o[1],'Draw '+a+' vs '+b);pickBtn(d,e.id+'1','2',o[2],b);
+d.appendChild(document.createElement('br'));
+[['Over 2.5',1.85],['Under 2.5',1.85]].forEach(m=>pickBtn(d,e.id+'ou',m[0],m[1],a+' vs '+b+' '+m[0]));
+d.appendChild(document.createElement('br'));
+[['BTTS Yes',1.75],['BTTS No',1.95]].forEach(m=>pickBtn(d,e.id+'btts',m[0],m[1],a+' vs '+b+' '+m[0]));
 let lb=document.createElement('button');lb.textContent='👥 Lineup';let ld=document.createElement('div');
 lb.onclick=()=>lineup(e.id,code,ld);d.appendChild(lb);d.appendChild(ld);catBox(name).appendChild(d);return 1}
 async function getGames(name,code,days){try{
@@ -90,5 +98,7 @@ function tO(){let a=Object.values(picks);return a.length?a.reduce((x,p)=>x*p.odd
 function upd(){let a=Object.values(picks);pick.innerHTML=a.length?a.map(p=>p.name+' @ '+p.odds).join('<br>'):'No selection';
 total.textContent=tO().toFixed(2);win.textContent=(stake.value*tO()).toFixed(2)}stake.oninput=upd;
 function place(){let s=+stake.value,t=tO();if(!t||s>balance||s<=0){msg.textContent='Select game/stake';return}balance-=s;
-if(Math.random()<1/t){let w=Math.round(s*t);balance+=w;msg.textContent='Won '+w}else msg.textContent='Lost '+s;showB()}
-</script><script src="Games.js?v=21"></script></body></html>
+let txt=Object.values(picks).map(p=>p.name+' @ '+p.odds).join(', '),res='';
+if(Math.random()<1/t){let w=Math.round(s*t);balance+=w;res='✅ Won '+w}else res='❌ Lost '+s;
+msg.textContent=res;showB();if(window.saveBet)saveBet(txt,t,s,res)}
+</script><script src="Games.js?v=23"></script></body></html>
