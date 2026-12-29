@@ -101,4 +101,4 @@ function place(){let s=+stake.value,t=tO();if(!t||s>balance||s<=0){msg.textConte
 let txt=Object.values(picks).map(p=>p.name+' @ '+p.odds).join(', '),res='';
 if(Math.random()<1/t){let w=Math.round(s*t);balance+=w;res='✅ Won '+w}else res='❌ Lost '+s;
 msg.textContent=res;showB();if(window.saveBet)saveBet(txt,t,s,res)}
-</script><script src="Games.js?v=23"></script></body></html>
+</script><script src="Games.js?v=23"></script><script src="FD.js?v=24"></script></body></html>
