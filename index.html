@@ -11,13 +11,17 @@ button.sel{background:#ff9800}
 input{padding:10px;font-size:16px;width:90px}
 .big{font-size:40px;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#sky{background:linear-gradient(#87ceeb,#e0f7ff);height:180px;border-radius:12px;position:relative;overflow:hidden}
+#plane{font-size:45px;position:absolute;left:5%;bottom:10%;transition:all .1s linear}
+#avi{font-size:42px;font-weight:bold;text-align:center;color:white;text-shadow:2px 2px 4px black;position:relative;z-index:2}
+#avi.red{color:red}
 </style></head><body>
 <h1>⚽ Bismaroo Betting</h1>
 <p>Balance: <b id="bal"></b> pts</p>
 <div id="box">Loading games...</div>
 
 <div class="game"><h3>✈️ Aviator</h3>
-<div class="big" id="avi">1.00x</div>
+<div id="sky"><div id="avi">1.00x</div><div id="plane">✈️</div></div>
 Stake <input id="aviStake" type="number" value="10">
 <button onclick="startAvi()">Start</button>
 <button onclick="cashAvi()">Cash Out</button><p id="aviMsg"></p></div>
@@ -55,7 +59,7 @@ if(picks[key]&&picks[key].btn==b){delete picks[key];b.classList.remove('sel')}
 else{if(picks[key])picks[key].btn.classList.remove('sel');
 picks[key]={name:(t=='1'?home:t=='2'?away:'Draw'),odds:+o[i],btn:b};b.classList.add('sel')}
 update()};d.appendChild(b)});box.appendChild(d)}
-async function load(){let count=0,old=box.innerHTML;box.innerHTML='';
+async function load(){let count=0;box.innerHTML='';
 for(let i=0;i<3;i++){let dt=new Date();dt.setDate(dt.getDate()+i);let s=dt.toISOString().slice(0,10);
 try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d='+s+'&s=Soccer');let j=await r.json();
 (j.events||[]).forEach(e=>{let p=e.strEvent.split(' vs ');if(p.length==2){addMatch(p[0],p[1],s);count++}})}catch(e){}}
@@ -73,11 +77,20 @@ function resetBal(){balance=1000;showBal()}
 
 let aviMult=1,aviTimer=null,aviCrash=0,aviBet=0;
 function startAvi(){aviBet=+aviStake.value;if(aviBet>balance||aviTimer)return;
-balance-=aviBet;showBal();aviMult=1;aviCrash=1+Math.random()*Math.random()*8;aviMsg.textContent='Flying...';
-aviTimer=setInterval(()=>{aviMult+=0.05;avi.textContent=aviMult.toFixed(2)+'x';
-if(aviMult>=aviCrash){clearInterval(aviTimer);aviTimer=null;aviMsg.textContent='💥 Crashed at '+aviCrash.toFixed(2)+'x'}},100)}
+balance-=aviBet;showBal();aviMult=1;aviCrash=1+Math.random()*Math.random()*8;
+avi.classList.remove('red');aviMsg.textContent='Flying...';
+plane.style.transition='all .1s linear';plane.style.left='5%';plane.style.bottom='10%';plane.style.opacity='1';
+aviTimer=setInterval(()=>{aviMult+=0.03;avi.textContent=aviMult.toFixed(2)+'x';
+if(aviMult>=2)avi.classList.add('red');
+plane.style.left=Math.min(80,5+aviMult*12)+'%';
+plane.style.bottom=Math.min(70,10+aviMult*10)+'%';
+if(aviMult>=aviCrash){clearInterval(aviTimer);aviTimer=null;avi.classList.add('red');
+avi.textContent='💥 '+aviCrash.toFixed(2)+'x';
+plane.style.transition='all .6s ease-in';plane.style.left='110%';plane.style.bottom='90%';plane.style.opacity='0';
+aviMsg.textContent='💥 Flew away at '+aviCrash.toFixed(2)+'x'}},100)}
 function cashAvi(){if(!aviTimer)return;clearInterval(aviTimer);aviTimer=null;
-let w=Math.round(aviBet*aviMult);balance+=w;showBal();aviMsg.textContent='🎉 Cashed '+w+' pts at '+aviMult.toFixed(2)+'x'}
+let w=Math.round(aviBet*aviMult);balance+=w;showBal();
+aviMsg.textContent='🎉 Cashed '+w+' pts at '+aviMult.toFixed(2)+'x'}
 
 function spin(){let s=+slotStake.value;if(s>balance)return;balance-=s;
 let icons=['🍒','🍋','⭐','💎','7️⃣'],a=[0,0,0].map(()=>icons[Math.floor(Math.random()*icons.length)]);
