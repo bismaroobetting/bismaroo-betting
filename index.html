@@ -1,5 +1,6 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bismaroo</title>
 <style>body{background:#0b1f14;color:#fff;font-family:Arial;padding:15px}h1{color:#00e676;text-align:center}
+h2{background:#00c853;padding:10px;border-radius:10px;margin-top:20px}
 .match,.game{background:#173d27;padding:15px;margin:12px 0;border-radius:12px}button{background:#00c853;color:#fff;border:0;padding:12px;margin:5px;border-radius:8px;font-size:16px}
 button.sel{background:#ff9800}input{padding:10px;width:80px;font-size:16px}.big{font-size:40px;text-align:center}
 #slip{background:#fff;color:#000;padding:15px;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
@@ -10,11 +11,15 @@ button.sel{background:#ff9800}input{padding:10px;width:80px;font-size:16px}.big{
 #slot.jackpot{background:gold;color:#000}#mineBar{background:#000;color:#00e676;padding:10px;border-radius:10px;text-align:center;font-weight:bold}
 #tbl{overflow-x:auto}table{width:100%;background:#fff;color:#000;border-radius:10px;font-size:13px;border-collapse:collapse}
 td,th{padding:5px;text-align:center}td:nth-child(2){text-align:left}tr:nth-child(even){background:#e8f5e9}.live{color:red;font-weight:bold}
-.lineup{background:#fff;color:#000;padding:10px;border-radius:10px;margin-top:8px;font-size:14px}.x{background:red;float:right;padding:6px 12px}</style></head><body>
+.lineup{background:#fff;color:#000;padding:10px;border-radius:10px;margin-top:8px;font-size:14px}.x{background:red;float:right;padding:6px 12px}
+.redb{background:red}.blackb{background:#000;border:1px solid #fff}.greenb{background:green}</style></head><body>
 <h1>⚽ Bismaroo Betting</h1><p>Balance: <b id="bal"></b> pts</p>
-<div><button onclick="load()">🌍 All / Live</button><button onclick="league(4328,'eng.1')">🏴 Premier</button>
+<div><button onclick="load()">📅 All Week / Live</button><button onclick="league(4328,'eng.1')">🏴 Premier</button>
 <button onclick="league(4480,'uefa.champions')">⭐ UCL</button><button onclick="league(4335,'esp.1')">🇪🇸 LaLiga</button>
-<button onclick="league(4332,'ita.1')">🇮🇹 SerieA</button><button onclick="league(4331,'ger.1')">🇩🇪 Bundesliga</button></div>
+<button onclick="league(4332,'ita.1')">🇮🇹 SerieA</button><button onclick="league(4331,'ger.1')">🇩🇪 Bundesliga</button>
+<button onclick="league(4334,'fra.1')">🇫🇷 France</button><button onclick="league(4337,'ned.1')">🇳🇱 Netherlands</button>
+<button onclick="league(4344,'por.1')">🇵🇹 Portugal</button><button onclick="league(4330,'sco.1')">🏴 Scotland</button>
+<button onclick="league(4351,'bra.1')">🇧🇷 Brazil</button><button onclick="league(4346,'usa.1')">🇺🇸 MLS</button></div>
 <div id="box">Loading...</div><div id="tbl"></div>
 <div class="game"><h3>✈️ Aviator</h3><div id="sky"><div id="avi">1.00x</div><div id="plane">✈️</div></div>
 Stake <input id="aS" type="number" value="10"><button onclick="startA()">Start</button><button onclick="cashA()">Cash Out</button><p id="aM"></p></div>
@@ -23,34 +28,44 @@ Stake <input id="sS" type="number" value="10"><button onclick="spin()">Spin</but
 <div class="game"><h3>💣 Mines</h3><div id="mineBar">Multiplier 1.00x | Win 0</div>
 Stake <input id="mS" type="number" value="10"><button onclick="startM()">Start</button><button onclick="cashM()">Cash Out</button>
 <div class="grid" id="mines"></div><p id="mM"></p></div>
+<div class="game"><h3>🎲 Dice - Roll Over 50 wins x2</h3><div class="big" id="dice">🎲 ?</div>
+Stake <input id="dS" type="number" value="10"><button onclick="rollDice()">Roll Dice</button><p id="dM"></p></div>
+<div class="game"><h3>🪙 Coin Flip - Heads or Tails x2</h3><div class="big" id="coin">🪙</div>
+Stake <input id="cS" type="number" value="10"><button onclick="flip(0)">Heads</button><button onclick="flip(1)">Tails</button><p id="cM"></p></div>
+<div class="game"><h3>🎡 Roulette - Red/Black x2, Green x14</h3><div class="big" id="rou">🎡 ?</div>
+Stake <input id="rS" type="number" value="10"><button class="redb" onclick="roulette(0)">Red</button>
+<button class="blackb" onclick="roulette(1)">Black</button><button class="greenb" onclick="roulette(2)">Green</button><p id="rM"></p></div>
 <div id="slip"><h3>Bet Slip Multi</h3><p id="pick">No selection</p>Stake <input id="stake" type="number" value="10">
 <p>Odds <b id="total">0</b> Win <b id="win">0</b></p><button onclick="place()">Place Bet</button>
 <button onclick="balance=1000;showB()">Reset</button><p id="msg"></p></div>
 <script>
-let balance=+localStorage.getItem('bal')||1000,picks={};
+let balance=+localStorage.getItem('bal')||1000,picks={},cats={};
 function showB(){bal.textContent=balance;localStorage.setItem('bal',balance)}showB();
 function closeTbl(){tbl.innerHTML=''}
 function closeLine(x){x.parentElement.innerHTML='';x.parentElement.className=''}
 function od(n){let h=0;for(let c of n)h+=c.charCodeAt(0);return[(1.4+h%18/10).toFixed(2),(2.8+h%15/10).toFixed(2),(1.6+h*7%22/10).toFixed(2)]}
+function catBox(name){if(cats[name])return cats[name];let h=document.createElement('h2');h.textContent='🏆 '+name;
+let d=document.createElement('div');box.appendChild(h);box.appendChild(d);cats[name]=d;return d}
 function addM(e){let a=e.strHomeTeam,b=e.strAwayTeam;if(!a||!b)return;let o=od(a+b),d=document.createElement('div');d.className='match';
 let sc=e.intHomeScore!=null?' <span class="live">'+e.intHomeScore+'-'+e.intAwayScore+' '+(e.strStatus||'')+'</span>':'';
-d.innerHTML='<b>'+a+' vs '+b+'</b>'+sc+'<br><small>'+(e.strLeague||'')+' '+(e.dateEvent||'')+'</small><br>';
-['1','X','2'].forEach((t,i)=>{let x=document.createElement('button');x.textContent=t+' '+o[i];x.onclick=()=>{let k=a+b;
+d.innerHTML='<b>'+a+' vs '+b+'</b>'+sc+'<br><small>📅 '+(e.dateEvent||'')+' '+(e.strTime||'')+'</small><br>';
+['1','X','2'].forEach((t,i)=>{let x=document.createElement('button');x.textContent=t+' '+o[i];x.onclick=()=>{let k=a+b+e.dateEvent;
 if(picks[k]&&picks[k].btn==x){delete picks[k];x.classList.remove('sel')}else{if(picks[k])picks[k].btn.classList.remove('sel');
 picks[k]={name:t=='1'?a:t=='2'?b:'Draw',odds:+o[i],btn:x};x.classList.add('sel')}upd()};d.appendChild(x)});
 let lb=document.createElement('button');lb.textContent='👥 Lineup';let ld=document.createElement('div');
-lb.onclick=()=>lineup(e.idEvent,ld);d.appendChild(lb);d.appendChild(ld);box.appendChild(d)}
+lb.onclick=()=>lineup(e.idEvent,ld);d.appendChild(lb);d.appendChild(ld);catBox(e.strLeague||'Other').appendChild(d)}
 async function lineup(id,el){el.className='lineup';let x='<button class="x" onclick="closeLine(this)">❌ X</button>';
 el.innerHTML=x+'Loading lineup...';
 try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/lookuplineup.php?id='+id),j=await r.json();
 if(j.lineup&&j.lineup.length)el.innerHTML=x+j.lineup.map(p=>(p.strPosition||'')+' - <b>'+p.strPlayer+'</b>').join('<br>');
 else el.innerHTML=x+'Lineup not out yet. Check 1 hour before game.'}catch(e){el.innerHTML=x+'Lineup not available'}}
-async function load(){box.innerHTML='Loading live...';tbl.innerHTML='';let c=0;
-for(let i=0;i<2;i++){let d=new Date();d.setDate(d.getDate()+i);let s=d.toISOString().slice(0,10);
+async function load(){box.innerHTML='<h2>📅 All Games This Week</h2>Loading 7 days...';tbl.innerHTML='';cats={};let c=0,seen=new Set();
+for(let i=0;i<7;i++){let d=new Date();d.setDate(d.getDate()+i);let s=d.toISOString().slice(0,10);
 try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d='+s+'&s=Soccer'),j=await r.json();
-(j.events||[]).forEach(e=>{addM(e);c++})}catch(e){}}if(!c)box.textContent='No games'}
+(j.events||[]).forEach(e=>{if(seen.has(e.idEvent))return;seen.add(e.idEvent);addM(e);c++})}catch(e){}}
+box.firstChild.nextSibling.remove();if(!c)box.innerHTML='No games this week'}
 function st(a,n){let x=a.find(s=>s.name==n);return x?x.displayValue:0}
-async function league(id,code){box.innerHTML='Loading league...';tbl.innerHTML='Loading table...';
+async function league(id,code){box.innerHTML='Loading league week...';tbl.innerHTML='Loading table...';cats={};
 try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id='+id),j=await r.json();
 box.innerHTML='';(j.events||[]).forEach(addM);if(!j.events)box.textContent='No upcoming games'}catch(e){box.textContent='Error'}
 try{let r=await fetch('https://site.api.espn.com/apis/v2/sports/soccer/'+code+'/standings'),j=await r.json();
@@ -85,10 +100,4 @@ while(mSet.size<5)mSet.add(Math.floor(Math.random()*25));mOpen=0;mOn=true;mines.
 mineBar.textContent='Multiplier 1.00x | Win '+mBet;mM.textContent='Pick safe boxes';
 for(let i=0;i<25;i++){let b=document.createElement('button');b.className='tile';b.textContent='?';tiles.push(b);
 b.onclick=()=>{if(!mOn||b.disabled)return;b.disabled=true;
-if(mSet.has(i)){mOn=false;mM.textContent='BOOM! Lost '+mBet;tiles.forEach((x,j)=>{if(mSet.has(j)){x.textContent='💣';x.classList.add('bomb')}})}
-else{b.textContent='💎';b.classList.add('safe');mOpen++;let m=1+mOpen*.4;
-mineBar.textContent='Multiplier '+m.toFixed(2)+'x | Win '+Math.round(mBet*m);mM.textContent='Safe!'}};
-mines.appendChild(b)}}
-function cashM(){if(!mOn||!mOpen)return;mOn=false;let w=Math.round(mBet*(1+mOpen*.4));balance+=w;showB();mM.textContent='Cashed '+w;
-tiles.forEach((x,j)=>{if(mSet.has(j))x.textContent='💣'})}
-</script></body></html>
+if(m
