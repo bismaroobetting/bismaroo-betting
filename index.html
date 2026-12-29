@@ -28,11 +28,11 @@ Stake <input id="sS" type="number" value="10"><button onclick="spin()">Spin</but
 <div class="game"><h3>💣 Mines</h3><div id="mineBar">Multiplier 1.00x | Win 0</div>
 Stake <input id="mS" type="number" value="10"><button onclick="startM()">Start</button><button onclick="cashM()">Cash Out</button>
 <div class="grid" id="mines"></div><p id="mM"></p></div>
-<div class="game"><h3>🎲 Dice - Roll Over 50 wins x2</h3><div class="big" id="dice">🎲 ?</div>
-Stake <input id="dS" type="number" value="10"><button onclick="rollDice()">Roll Dice</button><p id="dM"></p></div>
-<div class="game"><h3>🪙 Coin Flip - Heads or Tails x2</h3><div class="big" id="coin">🪙</div>
+<div class="game"><h3>🎲 Dice - Over 50 wins x2</h3><div class="big" id="dice">🎲 ?</div>
+Stake <input id="dS" type="number" value="10"><button onclick="rollDice()">Roll</button><p id="dM"></p></div>
+<div class="game"><h3>🪙 Coin Flip x2</h3><div class="big" id="coin">🪙</div>
 Stake <input id="cS" type="number" value="10"><button onclick="flip(0)">Heads</button><button onclick="flip(1)">Tails</button><p id="cM"></p></div>
-<div class="game"><h3>🎡 Roulette - Red/Black x2, Green x14</h3><div class="big" id="rou">🎡 ?</div>
+<div class="game"><h3>🎡 Roulette Red/Black x2 Green x14</h3><div class="big" id="rou">🎡 ?</div>
 Stake <input id="rS" type="number" value="10"><button class="redb" onclick="roulette(0)">Red</button>
 <button class="blackb" onclick="roulette(1)">Black</button><button class="greenb" onclick="roulette(2)">Green</button><p id="rM"></p></div>
 <div id="slip"><h3>Bet Slip Multi</h3><p id="pick">No selection</p>Stake <input id="stake" type="number" value="10">
@@ -59,11 +59,11 @@ el.innerHTML=x+'Loading lineup...';
 try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/lookuplineup.php?id='+id),j=await r.json();
 if(j.lineup&&j.lineup.length)el.innerHTML=x+j.lineup.map(p=>(p.strPosition||'')+' - <b>'+p.strPlayer+'</b>').join('<br>');
 else el.innerHTML=x+'Lineup not out yet. Check 1 hour before game.'}catch(e){el.innerHTML=x+'Lineup not available'}}
-async function load(){box.innerHTML='<h2>📅 All Games This Week</h2>Loading 7 days...';tbl.innerHTML='';cats={};let c=0,seen=new Set();
+async function load(){box.innerHTML='<h2>📅 All Games This Week</h2><p id="ld">Loading 7 days...</p>';tbl.innerHTML='';cats={};let c=0,seen=new Set();
 for(let i=0;i<7;i++){let d=new Date();d.setDate(d.getDate()+i);let s=d.toISOString().slice(0,10);
 try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d='+s+'&s=Soccer'),j=await r.json();
 (j.events||[]).forEach(e=>{if(seen.has(e.idEvent))return;seen.add(e.idEvent);addM(e);c++})}catch(e){}}
-box.firstChild.nextSibling.remove();if(!c)box.innerHTML='No games this week'}
+let l=document.getElementById('ld');if(l)l.remove();if(!c)box.innerHTML='No games this week'}
 function st(a,n){let x=a.find(s=>s.name==n);return x?x.displayValue:0}
 async function league(id,code){box.innerHTML='Loading league week...';tbl.innerHTML='Loading table...';cats={};
 try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id='+id),j=await r.json();
@@ -79,25 +79,4 @@ function upd(){let a=Object.values(picks);pick.innerHTML=a.length?a.map(p=>p.nam
 total.textContent=tO().toFixed(2);win.textContent=(stake.value*tO()).toFixed(2)}stake.oninput=upd;
 function place(){let s=+stake.value,t=tO();if(!t||s>balance||s<=0){msg.textContent='Select game/stake';return}balance-=s;
 if(Math.random()<1/t){let w=Math.round(s*t);balance+=w;msg.textContent='Won '+w}else msg.textContent='Lost '+s;showB()}
-let aMult=1,aTimer=null,aCrash=0,aBet=0;
-function startA(){aBet=+aS.value;if(aBet>balance||aTimer)return;balance-=aBet;showB();aMult=1;aCrash=1+Math.random()*Math.random()*8;
-avi.classList.remove('red');plane.style.transition='all .1s';plane.style.left='5%';plane.style.bottom='10%';plane.style.opacity='1';
-aTimer=setInterval(()=>{aMult+=.03;avi.textContent=aMult.toFixed(2)+'x';if(aMult>=2)avi.classList.add('red');
-plane.style.left=Math.min(80,5+aMult*12)+'%';plane.style.bottom=Math.min(70,10+aMult*10)+'%';
-if(aMult>=aCrash){clearInterval(aTimer);aTimer=null;avi.classList.add('red');avi.textContent='💥 '+aCrash.toFixed(2)+'x';
-plane.style.transition='all .6s';plane.style.left='110%';plane.style.bottom='90%';plane.style.opacity='0';aM.textContent='Flew away!'}},100)}
-function cashA(){if(!aTimer)return;clearInterval(aTimer);aTimer=null;let w=Math.round(aBet*aMult);balance+=w;showB();aM.textContent='Cashed '+w}
-let spinning=false;
-function spin(){let s=+sS.value;if(s>balance||spinning)return;spinning=true;balance-=s;showB();slot.classList.remove('jackpot');
-let ic=['🍒','🍋','⭐','💎','7️⃣'],f=[0,0,0].map(()=>ic[Math.floor(Math.random()*5)]),sh=['?','?','?'],n=0;
-let t=setInterval(()=>{n++;for(let i=0;i<3;i++)sh[i]=n>10+i*8?f[i]:ic[Math.floor(Math.random()*5)];slot.textContent=sh.join(' ');
-if(n>30){clearInterval(t);spinning=false;slot.textContent=f.join(' ');
-if(f[0]==f[1]&&f[1]==f[2]){balance+=s*10;slot.classList.add('jackpot');sM.textContent='JACKPOT '+(s*10)}
-else if(f[0]==f[1]||f[1]==f[2]||f[0]==f[2]){balance+=s*2;sM.textContent='Won '+(s*2)}else sM.textContent='Lost';showB()}},100)}
-let mSet=new Set(),mOpen=0,mBet=0,mOn=false,tiles=[];
-function startM(){mBet=+mS.value;if(mBet>balance)return;balance-=mBet;showB();mSet=new Set();
-while(mSet.size<5)mSet.add(Math.floor(Math.random()*25));mOpen=0;mOn=true;mines.innerHTML='';tiles=[];
-mineBar.textContent='Multiplier 1.00x | Win '+mBet;mM.textContent='Pick safe boxes';
-for(let i=0;i<25;i++){let b=document.createElement('button');b.className='tile';b.textContent='?';tiles.push(b);
-b.onclick=()=>{if(!mOn||b.disabled)return;b.disabled=true;
-if(m
+</script><script src="Games.js?v=18"></script></body></html>
