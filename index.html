@@ -61,7 +61,8 @@ let LEAGUES=[['🏴 Premier League','eng.1'],['⭐ Champions League','uefa.champ
 ['🇮🇹 Serie A','ita.1'],['🇩🇪 Bundesliga','ger.1'],['🇫🇷 France Ligue 1','fra.1'],['🇳🇱 Netherlands','ned.1'],
 ['🇵🇹 Portugal','por.1'],['🏴 Scotland','sco.1'],['🏴 Championship','eng.2'],['🇧🇷 Brazil','bra.1'],['🇺🇸 MLS','usa.1']];
 let wb=document.createElement('button');wb.textContent='📅 All Week / Live';wb.onclick=load;btns.appendChild(wb);
-LEAGUES.forEach(L=>{let b=document.createElement('button');b.textContent=L[0];b.onclick=()=>league(L[0],L[1]);btns.appendChild(b)});
+
+ LEAGUES.unshift(['🏆 World Cup','fifa.world']); LEAGUES.forEach(L=>{let b=document.createElement('button');b.textContent=L[0];b.onclick=()=>league(L[0],L[1]);btns.appendChild(b)});
 function showB(){bal.textContent=balance;localStorage.setItem('bal',balance)}showB();
 function closeTbl(){tbl.innerHTML=''}
 function closeLine(x){x.parentElement.innerHTML='';x.parentElement.className=''}
@@ -73,7 +74,7 @@ function od(n){let h=0;for(let c of n)h+=c.charCodeAt(0);return[(1.4+h%18/10).to
 function catBox(name){if(cats[name])return cats[name].d;let h=document.createElement('h2');h.textContent='🏆 '+name;
 let d=document.createElement('div');box.appendChild(h);box.appendChild(d);cats[name]={h:h,d:d};return d}
 function fmt(d){return d.toISOString().slice(0,10).replaceAll('-','')}
-function range(days){let a=new Date(),b=new Date();b.setDate(b.getDate()+days);return fmt(a)+'-'+fmt(b)}
+function range(days){let a=nw Date(),b=new Date();b.setDate(b.getDate()+days);return fmt(a)+'-'+fmt(b)}
 function pickBtn(d,k,label,odds,name){let x=document.createElement('button');x.textContent=label+' '+odds;
 x.onclick=()=>{if(picks[k]&&picks[k].btn==x){delete picks[k];x.classList.remove('sel')}
 else{if(picks[k])picks[k].btn.classList.remove('sel');picks[k]={name:name,odds:+odds,btn:x};x.classList.add('sel')}upd()};
