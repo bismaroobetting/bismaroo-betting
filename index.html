@@ -41,6 +41,7 @@ Stake <input id="rS" type="number" value="10"><button class="redb" onclick="roul
 <button onclick="balance=1000;showB()">Reset</button><p id="msg"></p>
 <h3>🧾 My Bets History</h3><div id="bets">No bets yet</div>
 <button onclick="clearBets()">🗑️ Clear History</button></div>
+  <script>document.getElementById('tbl').after(document.getElementById('slip'))</script
   <script src="FD.js"></script> <script>
 let balance=+localStorage.getItem('bal')||1000,picks={},cats={};
 let LEAGUES=[['🏴 Premier League','eng.1'],['⭐ Champions League','uefa.champions'],['🇪🇸 LaLiga','esp.1'],
