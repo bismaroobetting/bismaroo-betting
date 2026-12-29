@@ -38,3 +38,22 @@ let t=setInterval(()=>{rou.textContent=names[Math.floor(Math.random()*3)]+' '+Ma
 if(n>20){clearInterval(t);let num=Math.floor(Math.random()*37);let r=num==0?2:num%2;
 rou.textContent=names[r]+' '+num;
 if(r==p){let w=p==2?s*14:s*2;balance+=w;rM.textContent='Won '+w}else rM.textContent='Lost '+s;showB()}},80)}
+function saveBet(txt,odds,s,result){let h=JSON.parse(localStorage.getItem('bets')||'[]');
+h.unshift({d:new Date().toLocaleString(),txt:txt,odds:odds.toFixed(2),s:s,result:result});
+localStorage.setItem('bets',JSON.stringify(h.slice(0,20)));showBets()}
+function showBets(){let el=document.getElementById('bets');if(!el)return;
+let h=JSON.parse(localStorage.getItem('bets')||'[]');
+el.innerHTML=h.length?h.map(b=>'<div style="border-bottom:1px solid #ccc;padding:8px"><small>'+b.d+'</small><br>'+b.txt+'<br>Odds '+b.odds+' Stake '+b.s+' <b>'+b.result+'</b></div>').join(''):'No bets yet'}
+function clearBets(){localStorage.removeItem('bets');showBets()}
+function shareWA(){let t=encodeURIComponent('⚽ Bismaroo Betting 🔥 Premier League, UCL, Aviator, Slot, Mines! Play free: https://bismaroobetting.github.io/bismaroo-betting/');
+window.open('https://wa.me/?text='+t)}
+function poster(){let c=document.createElement('canvas');c.width=800;c.height=1000;let x=c.getContext('2d');
+let g=x.createLinearGradient(0,0,0,1000);g.addColorStop(0,'#0b1f14');g.addColorStop(1,'#00c853');
+x.fillStyle=g;x.fillRect(0,0,800,1000);x.fillStyle='#fff';x.textAlign='center';
+x.font='bold 70px Arial';x.fillText('⚽ BISMAROO',400,180);x.fillText('BETTING',400,260);
+x.font='40px Arial';x.fillText('🏴 Premier League',400,380);x.fillText('⭐ Champions League',400,450);
+x.fillText('✈️ Aviator  🎰 Slot  💣 Mines',400,540);x.fillText('🎲 Dice  🪙 Coin  🎡 Roulette',400,620);
+x.font='bold 45px Arial';x.fillStyle='#ffeb3b';x.fillText('PLAY FREE',400,730);
+x.font='30px Arial';x.fillStyle='#fff';x.fillText('bismaroobetting.github.io',400,820);x.fillText('/bismaroo-betting',400,870);
+let a=document.createElement('a');a.download='bismaroo-poster.png';a.href=c.toDataURL();a.click()}
+showBets();
