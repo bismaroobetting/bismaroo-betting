@@ -1,91 +1,100 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bismaroo Betting</title>
 <style>
 body{background:#0b1f14;color:white;font-family:Arial;margin:0;padding:15px}
 h1{color:#00e676;text-align:center}
-.match{background:#173d27;padding:15px;margin:12px 0;border-radius:12px}
+.match,.game{background:#173d27;padding:15px;margin:12px 0;border-radius:12px}
 button{background:#00c853;color:white;border:0;padding:12px;margin:5px;border-radius:8px;font-size:16px}
 button.sel{background:#ff9800}
 #slip{background:white;color:black;padding:15px;border-radius:12px;margin-top:20px}
-input{padding:10px;font-size:16px;width:100px}
-</style>
-</head>
-<body>
+input{padding:10px;font-size:16px;width:90px}
+.big{font-size:40px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+</style></head><body>
 <h1>⚽ Bismaroo Betting</h1>
 <p>Balance: <b id="bal"></b> pts</p>
 <div id="box">Loading games...</div>
-<div id="slip">
-<h3>Bet Slip</h3>
-<p id="pick">No selection</p>
+
+<div class="game"><h3>✈️ Aviator</h3>
+<div class="big" id="avi">1.00x</div>
+Stake <input id="aviStake" type="number" value="10">
+<button onclick="startAvi()">Start</button>
+<button onclick="cashAvi()">Cash Out</button><p id="aviMsg"></p></div>
+
+<div class="game"><h3>🎰 Slot</h3>
+<div class="big" id="slot">🍒 🍋 ⭐</div>
+Stake <input id="slotStake" type="number" value="10">
+<button onclick="spin()">Spin</button><p id="slotMsg"></p></div>
+
+<div class="game"><h3>💣 Mines</h3>
+Stake <input id="mineStake" type="number" value="10">
+<button onclick="startMines()">Start Mines</button>
+<button onclick="cashMines()">Cash Out</button>
+<div class="grid" id="mines"></div><p id="mineMsg"></p></div>
+
+<div id="slip"><h3>Bet Slip - Multi</h3><p id="pick">No selection</p>
 Stake: <input id="stake" type="number" value="10">
+<p>Total odds: <b id="total">0</b></p>
 <p>Possible win: <b id="win">0</b></p>
 <button onclick="place()">Place Bet</button>
-<button onclick="resetBal()">Reset Balance</button>
-<p id="msg"></p>
-</div>
+<button onclick="resetBal()">Reset</button><p id="msg"></p></div>
+
 <script>
 let balance=+localStorage.getItem('bal')||1000;
-let sel=null,odds=0;
+let picks={};
 function showBal(){bal.textContent=balance;localStorage.setItem('bal',balance)}
 showBal();
-function makeOdds(name){
-let h=0;for(let c of name)h+=c.charCodeAt(0);
-return [(1.4+(h%18)/10).toFixed(2),(2.8+(h%15)/10).toFixed(2),(1.6+((h*7)%22)/10).toFixed(2)];
-}
+function oddsFor(n){let h=0;for(let c of n)h+=c.charCodeAt(0);return[(1.4+h%18/10).toFixed(2),(2.8+h%15/10).toFixed(2),(1.6+(h*7)%22/10).toFixed(2)]}
 function addMatch(home,away,date){
-let o=makeOdds(home+away);
-let d=document.createElement('div');d.className='match';
+let o=oddsFor(home+away),d=document.createElement('div');d.className='match';
 d.innerHTML='<b>'+home+' vs '+away+'</b><br><small>'+date+'</small><br>';
-['1','X','2'].forEach((t,i)=>{
-let b=document.createElement('button');
-b.textContent=t+' '+o[i];
-b.onclick=()=>{
-document.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));
-b.classList.add('sel');
-sel=(t=='1'?home:t=='2'?away:'Draw')+' ('+home+' vs '+away+')';
-odds=+o[i];update();
-};
-d.appendChild(b);
-});
-box.appendChild(d);
-}
-async function load(){
-box.innerHTML='Loading games...';
-let count=0;
-for(let i=0;i<3;i++){
-let dt=new Date();dt.setDate(dt.getDate()+i);
-let s=dt.toISOString().slice(0,10);
-try{
-let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d='+s+'&s=Soccer');
-let j=await r.json();
-if(count==0)box.innerHTML='';
-(j.events||[]).forEach(e=>{
-let p=e.strEvent.split(' vs ');
-if(p.length==2){addMatch(p[0],p[1],s);count++;}
-});
-}catch(e){}
-}
-if(count==0)box.textContent='No games today. Try tomorrow.';
-}
-load();
-setInterval(load,300000);
-function update(){
-pick.textContent=sel?sel+' @ '+odds:'No selection';
-win.textContent=sel?(stake.value*odds).toFixed(2):0;
-}
+['1','X','2'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t+' '+o[i];
+b.onclick=()=>{let key=home+away;
+if(picks[key]&&picks[key].btn==b){delete picks[key];b.classList.remove('sel')}
+else{if(picks[key])picks[key].btn.classList.remove('sel');
+picks[key]={name:(t=='1'?home:t=='2'?away:'Draw'),odds:+o[i],btn:b};b.classList.add('sel')}
+update()};d.appendChild(b)});box.appendChild(d)}
+async function load(){let count=0,old=box.innerHTML;box.innerHTML='';
+for(let i=0;i<3;i++){let dt=new Date();dt.setDate(dt.getDate()+i);let s=dt.toISOString().slice(0,10);
+try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d='+s+'&s=Soccer');let j=await r.json();
+(j.events||[]).forEach(e=>{let p=e.strEvent.split(' vs ');if(p.length==2){addMatch(p[0],p[1],s);count++}})}catch(e){}}
+if(!count)box.textContent='No games today'}
+load();setInterval(load,300000);
+function totalOdds(){let a=Object.values(picks);return a.length?a.reduce((x,p)=>x*p.odds,1):0}
+function update(){let a=Object.values(picks);pick.innerHTML=a.length?a.map(p=>p.name+' @ '+p.odds).join('<br>'):'No selection';
+total.textContent=totalOdds().toFixed(2);win.textContent=(stake.value*totalOdds()).toFixed(2)}
 stake.oninput=update;
-function place(){
-let s=+stake.value;
-if(!sel||s<=0||s>balance){msg.textContent='Select game and correct stake';return}
-balance-=s;
-if(Math.random()<1/odds){let w=Math.round(s*odds);balance+=w;msg.textContent='🎉 You won '+w+' pts!'}
-else msg.textContent='😢 Lost '+s+' pts. Try again';
-showBal();
-}
-function resetBal(){balance=1000;showBal();msg.textContent='Balance reset to 1000'}
-</script>
-</body>
-</html>
+function place(){let s=+stake.value,t=totalOdds();
+if(!t||s<=0||s>balance){msg.textContent='Select game and correct stake';return}
+balance-=s;if(Math.random()<1/t){let w=Math.round(s*t);balance+=w;msg.textContent='🎉 Won '+w+' pts!'}
+else msg.textContent='😢 Lost '+s+' pts';showBal()}
+function resetBal(){balance=1000;showBal()}
+
+let aviMult=1,aviTimer=null,aviCrash=0,aviBet=0;
+function startAvi(){aviBet=+aviStake.value;if(aviBet>balance||aviTimer)return;
+balance-=aviBet;showBal();aviMult=1;aviCrash=1+Math.random()*Math.random()*8;aviMsg.textContent='Flying...';
+aviTimer=setInterval(()=>{aviMult+=0.05;avi.textContent=aviMult.toFixed(2)+'x';
+if(aviMult>=aviCrash){clearInterval(aviTimer);aviTimer=null;aviMsg.textContent='💥 Crashed at '+aviCrash.toFixed(2)+'x'}},100)}
+function cashAvi(){if(!aviTimer)return;clearInterval(aviTimer);aviTimer=null;
+let w=Math.round(aviBet*aviMult);balance+=w;showBal();aviMsg.textContent='🎉 Cashed '+w+' pts at '+aviMult.toFixed(2)+'x'}
+
+function spin(){let s=+slotStake.value;if(s>balance)return;balance-=s;
+let icons=['🍒','🍋','⭐','💎','7️⃣'],a=[0,0,0].map(()=>icons[Math.floor(Math.random()*icons.length)]);
+slot.textContent=a.join(' ');
+if(a[0]==a[1]&&a[1]==a[2]){let w=s*10;balance+=w;slotMsg.textContent='🎉 Jackpot '+w}
+else if(a[0]==a[1]||a[1]==a[2]){let w=s*2;balance+=w;slotMsg.textContent='🎉 Won '+w}
+else slotMsg.textContent='😢 Lost';showBal()}
+
+let mineSet=new Set(),mineOpen=0,mineBet=0,mineOn=false;
+function startMines(){mineBet=+mineStake.value;if(mineBet>balance)return;balance-=mineBet;showBal();
+mineSet=new Set();while(mineSet.size<5)mineSet.add(Math.floor(Math.random()*25));
+mineOpen=0;mineOn=true;mines.innerHTML='';mineMsg.textContent='Pick safe boxes';
+for(let i=0;i<25;i++){let b=document.createElement('button');b.textContent='?';
+b.onclick=()=>{if(!mineOn||b.disabled)return;b.disabled=true;
+if(mineSet.has(i)){b.textContent='💣';mineOn=false;mineMsg.textContent='💥 Boom! Lost'}
+else{b.textContent='💎';mineOpen++;mineMsg.textContent='Safe x'+mineOpen+' Cash out: '+Math.round(mineBet*(1+mineOpen*0.4))}};
+mines.appendChild(b)}}
+function cashMines(){if(!mineOn||!mineOpen)return;mineOn=false;
+let w=Math.round(mineBet*(1+mineOpen*0.4));balance+=w;showBal();mineMsg.textContent='🎉 Cashed '+w+' pts'}
+</script></body></html>
