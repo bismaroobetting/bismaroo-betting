@@ -1,97 +1,66 @@
-<!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bismaroo Betting</title>
-<style>
-body{background:#0b1f14;color:white;font-family:Arial;margin:0;padding:15px}
-h1{color:#00e676;text-align:center}
-.match,.game{background:#173d27;padding:15px;margin:12px 0;border-radius:12px}
-button{background:#00c853;color:white;border:0;padding:12px;margin:5px;border-radius:8px;font-size:16px}
-button.sel{background:#ff9800}
-#slip{background:white;color:black;padding:15px;border-radius:12px;margin-top:20px}
-input{padding:10px;font-size:16px;width:90px}
-.big{font-size:40px;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
-.tile{background:#263238;height:55px;font-size:24px;border-radius:10px;box-shadow:0 4px #000}
-.tile.safe{background:#00c853}
-.tile.bomb{background:red;animation:flash .2s infinite alternate}
-@keyframes flash{from{transform:scale(1)}to{transform:scale(1.1)}}
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bismaroo</title>
+<style>body{background:#0b1f14;color:#fff;font-family:Arial;padding:15px}h1{color:#00e676;text-align:center}
+.match,.game{background:#173d27;padding:15px;margin:12px 0;border-radius:12px}button{background:#00c853;color:#fff;border:0;padding:12px;margin:5px;border-radius:8px;font-size:16px}
+button.sel{background:#ff9800}input{padding:10px;width:80px;font-size:16px}.big{font-size:40px;text-align:center}
+#slip{background:#fff;color:#000;padding:15px;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tile{background:#263238;height:55px;font-size:24px}.tile.safe{background:#00c853}.tile.bomb{background:red}
 #sky{background:linear-gradient(#87ceeb,#e0f7ff);height:180px;border-radius:12px;position:relative;overflow:hidden}
-#plane{font-size:45px;position:absolute;left:5%;bottom:10%;transition:all .1s linear}
-#avi{font-size:42px;font-weight:bold;text-align:center;color:white;text-shadow:2px 2px 4px black;position:relative;z-index:2}
-#avi.red{color:red}
-#slot{background:black;border:4px solid gold;border-radius:15px;padding:20px;letter-spacing:15px}
-#slot.jackpot{background:gold;color:black;animation:flash .3s infinite alternate}
-#mineBar{background:black;color:#00e676;padding:10px;border-radius:10px;text-align:center;font-weight:bold}
-</style></head><body>
-<h1>⚽ Bismaroo Betting</h1><p>Balance: <b id="bal"></b> pts</p>
-<div id="box">Loading games...</div>
-<div class="game"><h3>✈️ Aviator</h3>
-<div id="sky"><div id="avi">1.00x</div><div id="plane">✈️</div></div>
-Stake <input id="aviStake" type="number" value="10">
-<button onclick="startAvi()">Start</button><button onclick="cashAvi()">Cash Out</button><p id="aviMsg"></p></div>
+#plane{font-size:45px;position:absolute;left:5%;bottom:10%}#avi{font-size:42px;font-weight:bold;text-align:center;text-shadow:2px 2px 4px #000;position:relative;z-index:2}
+#avi.red{color:red}#slot{background:#000;border:4px solid gold;border-radius:15px;padding:20px;letter-spacing:12px}
+#slot.jackpot{background:gold;color:#000}#mineBar{background:#000;color:#00e676;padding:10px;border-radius:10px;text-align:center;font-weight:bold}</style></head><body>
+<h1>⚽ Bismaroo Betting</h1><p>Balance: <b id="bal"></b> pts</p><div id="box">Loading...</div>
+<div class="game"><h3>✈️ Aviator</h3><div id="sky"><div id="avi">1.00x</div><div id="plane">✈️</div></div>
+Stake <input id="aS" type="number" value="10"><button onclick="startA()">Start</button><button onclick="cashA()">Cash Out</button><p id="aM"></p></div>
 <div class="game"><h3>🎰 Slot</h3><div class="big" id="slot">🍒 🍋 ⭐</div>
-Stake <input id="slotStake" type="number" value="10">
-<button onclick="spin()">Spin</button><p id="slotMsg"></p></div>
-<div class="game"><h3>💣 Mines</h3><div id="mineBar">Multiplier 1.00x | Win 0 pts</div>
-Stake <input id="mineStake" type="number" value="10">
-<button onclick="startMines()">Start Mines</button><button onclick="cashMines()">Cash Out</button>
-<div class="grid" id="mines"></div><p id="mineMsg"></p></div>
-<div id="slip"><h3>Bet Slip - Multi</h3><p id="pick">No selection</p>
-Stake: <input id="stake" type="number" value="10">
-<p>Total odds: <b id="total">0</b></p><p>Possible win: <b id="win">0</b></p>
-<button onclick="place()">Place Bet</button><button onclick="resetBal()">Reset</button><p id="msg"></p></div>
+Stake <input id="sS" type="number" value="10"><button onclick="spin()">Spin</button><p id="sM"></p></div>
+<div class="game"><h3>💣 Mines</h3><div id="mineBar">Multiplier 1.00x | Win 0</div>
+Stake <input id="mS" type="number" value="10"><button onclick="startM()">Start</button><button onclick="cashM()">Cash Out</button>
+<div class="grid" id="mines"></div><p id="mM"></p></div>
+<div id="slip"><h3>Bet Slip Multi</h3><p id="pick">No selection</p>Stake <input id="stake" type="number" value="10">
+<p>Odds <b id="total">0</b> Win <b id="win">0</b></p><button onclick="place()">Place Bet</button>
+<button onclick="balance=1000;showB()">Reset</button><p id="msg"></p></div>
 <script>
 let balance=+localStorage.getItem('bal')||1000,picks={};
-function showBal(){bal.textContent=balance;localStorage.setItem('bal',balance)}showBal();
-function oddsFor(n){let h=0;for(let c of n)h+=c.charCodeAt(0);return[(1.4+h%18/10).toFixed(2),(2.8+h%15/10).toFixed(2),(1.6+(h*7)%22/10).toFixed(2)]}
-function addMatch(home,away,date){let o=oddsFor(home+away),d=document.createElement('div');d.className='match';
-d.innerHTML='<b>'+home+' vs '+away+'</b><br><small>'+date+'</small><br>';
-['1','X','2'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t+' '+o[i];
-b.onclick=()=>{let k=home+away;if(picks[k]&&picks[k].btn==b){delete picks[k];b.classList.remove('sel')}
-else{if(picks[k])picks[k].btn.classList.remove('sel');picks[k]={name:t=='1'?home:t=='2'?away:'Draw',odds:+o[i],btn:b};b.classList.add('sel')}update()};
-d.appendChild(b)});box.appendChild(d)}
-async function load(){let c=0;box.innerHTML='';
-for(let i=0;i<3;i++){let dt=new Date();dt.setDate(dt.getDate()+i);let s=dt.toISOString().slice(0,10);
+function showB(){bal.textContent=balance;localStorage.setItem('bal',balance)}showB();
+function od(n){let h=0;for(let c of n)h+=c.charCodeAt(0);return[(1.4+h%18/10).toFixed(2),(2.8+h%15/10).toFixed(2),(1.6+h*7%22/10).toFixed(2)]}
+function addM(a,b,d){let o=od(a+b),e=document.createElement('div');e.className='match';e.innerHTML='<b>'+a+' vs '+b+'</b><br><small>'+d+'</small><br>';
+['1','X','2'].forEach((t,i)=>{let x=document.createElement('button');x.textContent=t+' '+o[i];x.onclick=()=>{let k=a+b;
+if(picks[k]&&picks[k].btn==x){delete picks[k];x.classList.remove('sel')}else{if(picks[k])picks[k].btn.classList.remove('sel');
+picks[k]={name:t=='1'?a:t=='2'?b:'Draw',odds:+o[i],btn:x};x.classList.add('sel')}upd()};e.appendChild(x)});box.appendChild(e)}
+async function load(){box.innerHTML='';let c=0;for(let i=0;i<3;i++){let d=new Date();d.setDate(d.getDate()+i);let s=d.toISOString().slice(0,10);
 try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d='+s+'&s=Soccer'),j=await r.json();
-(j.events||[]).forEach(e=>{let p=e.strEvent.split(' vs ');if(p.length==2){addMatch(p[0],p[1],s);c++}})}catch(e){}}
-if(!c)box.textContent='No games today'}
+(j.events||[]).forEach(e=>{let p=e.strEvent.split(' vs ');if(p.length==2){addM(p[0],p[1],s);c++}})}catch(e){}}if(!c)box.textContent='No games'}
 load();setInterval(load,300000);
-function totalOdds(){let a=Object.values(picks);return a.length?a.reduce((x,p)=>x*p.odds,1):0}
-function update(){let a=Object.values(picks);pick.innerHTML=a.length?a.map(p=>p.name+' @ '+p.odds).join('<br>'):'No selection';
-total.textContent=totalOdds().toFixed(2);win.textContent=(stake.value*totalOdds()).toFixed(2)}
-stake.oninput=update;
-function place(){let s=+stake.value,t=totalOdds();if(!t||s<=0||s>balance){msg.textContent='Select game and correct stake';return}
-balance-=s;if(Math.random()<1/t){let w=Math.round(s*t);balance+=w;msg.textContent='🎉 Won '+w+' pts!'}else msg.textContent='😢 Lost '+s+' pts';showBal()}
-function resetBal(){balance=1000;showBal()}
-let aviMult=1,aviTimer=null,aviCrash=0,aviBet=0;
-function startAvi(){aviBet=+aviStake.value;if(aviBet>balance||aviTimer)return;balance-=aviBet;showBal();
-aviMult=1;aviCrash=1+Math.random()*Math.random()*8;avi.classList.remove('red');aviMsg.textContent='Flying...';
-plane.style.transition='all .1s linear';plane.style.left='5%';plane.style.bottom='10%';plane.style.opacity='1';
-aviTimer=setInterval(()=>{aviMult+=0.03;avi.textContent=aviMult.toFixed(2)+'x';if(aviMult>=2)avi.classList.add('red');
-plane.style.left=Math.min(80,5+aviMult*12)+'%';plane.style.bottom=Math.min(70,10+aviMult*10)+'%';
-if(aviMult>=aviCrash){clearInterval(aviTimer);aviTimer=null;avi.classList.add('red');avi.textContent='💥 '+aviCrash.toFixed(2)+'x';
-plane.style.transition='all .6s ease-in';plane.style.left='110%';plane.style.bottom='90%';plane.style.opacity='0';
-aviMsg.textContent='💥 Flew away at '+aviCrash.toFixed(2)+'x'}},100)}
-function cashAvi(){if(!aviTimer)return;clearInterval(aviTimer);aviTimer=null;let w=Math.round(aviBet*aviMult);
-balance+=w;showBal();aviMsg.textContent='🎉 Cashed '+w+' pts at '+aviMult.toFixed(2)+'x'}
+function tO(){let a=Object.values(picks);return a.length?a.reduce((x,p)=>x*p.odds,1):0}
+function upd(){let a=Object.values(picks);pick.innerHTML=a.length?a.map(p=>p.name+' @ '+p.odds).join('<br>'):'No selection';
+total.textContent=tO().toFixed(2);win.textContent=(stake.value*tO()).toFixed(2)}stake.oninput=upd;
+function place(){let s=+stake.value,t=tO();if(!t||s>balance||s<=0){msg.textContent='Select game/stake';return}balance-=s;
+if(Math.random()<1/t){let w=Math.round(s*t);balance+=w;msg.textContent='Won '+w}else msg.textContent='Lost '+s;showB()}
+let aMult=1,aTimer=null,aCrash=0,aBet=0;
+function startA(){aBet=+aS.value;if(aBet>balance||aTimer)return;balance-=aBet;showB();aMult=1;aCrash=1+Math.random()*Math.random()*8;
+avi.classList.remove('red');plane.style.transition='all .1s';plane.style.left='5%';plane.style.bottom='10%';plane.style.opacity='1';
+aTimer=setInterval(()=>{aMult+=.03;avi.textContent=aMult.toFixed(2)+'x';if(aMult>=2)avi.classList.add('red');
+plane.style.left=Math.min(80,5+aMult*12)+'%';plane.style.bottom=Math.min(70,10+aMult*10)+'%';
+if(aMult>=aCrash){clearInterval(aTimer);aTimer=null;avi.classList.add('red');avi.textContent='💥 '+aCrash.toFixed(2)+'x';
+plane.style.transition='all .6s';plane.style.left='110%';plane.style.bottom='90%';plane.style.opacity='0';aM.textContent='Flew away!'}},100)}
+function cashA(){if(!aTimer)return;clearInterval(aTimer);aTimer=null;let w=Math.round(aBet*aMult);balance+=w;showB();aM.textContent='Cashed '+w}
 let spinning=false;
-function spin(){let s=+slotStake.value;if(s>balance||spinning)return;spinning=true;balance-=s;showBal();
-slot.classList.remove('jackpot');slotMsg.textContent='Spinning...';
-let mineSet=new Set(),mineOpen=0,mineBet=0,mineOn=false,tiles=[];
-function mineMult(){return 1+mineOpen*0.4}
-function startMines(){mineBet=+mineStake.value;if(mineBet>balance)return;balance-=mineBet;showBal();
-mineSet=new Set();while(mineSet.size<5)mineSet.add(Math.floor(Math.random()*25));
-mineOpen=0;mineOn=true;mines.innerHTML='';tiles=[];mineMsg.textContent='Pick safe boxes';
-mineBar.textContent='Multiplier 1.00x | Win '+mineBet+' pts';
+function spin(){let s=+sS.value;if(s>balance||spinning)return;spinning=true;balance-=s;showB();slot.classList.remove('jackpot');
+let ic=['🍒','🍋','⭐','💎','7️⃣'],f=[0,0,0].map(()=>ic[Math.floor(Math.random()*5)]),sh=['?','?','?'],n=0;
+let t=setInterval(()=>{n++;for(let i=0;i<3;i++)sh[i]=n>10+i*8?f[i]:ic[Math.floor(Math.random()*5)];slot.textContent=sh.join(' ');
+if(n>30){clearInterval(t);spinning=false;slot.textContent=f.join(' ');
+if(f[0]==f[1]&&f[1]==f[2]){balance+=s*10;slot.classList.add('jackpot');sM.textContent='JACKPOT '+(s*10)}
+else if(f[0]==f[1]||f[1]==f[2]||f[0]==f[2]){balance+=s*2;sM.textContent='Won '+(s*2)}else sM.textContent='Lost';showB()}},100)}
+let mSet=new Set(),mOpen=0,mBet=0,mOn=false,tiles=[];
+function startM(){mBet=+mS.value;if(mBet>balance)return;balance-=mBet;showB();mSet=new Set();
+while(mSet.size<5)mSet.add(Math.floor(Math.random()*25));mOpen=0;mOn=true;mines.innerHTML='';tiles=[];
+mineBar.textContent='Multiplier 1.00x | Win '+mBet;mM.textContent='Pick safe boxes';
 for(let i=0;i<25;i++){let b=document.createElement('button');b.className='tile';b.textContent='?';tiles.push(b);
-b.onclick=()=>{if(!mineOn||b.disabled)return;b.disabled=true;
-if(mineSet.has(i)){mineOn=false;mineMsg.textContent='BOOM! Lost '+mineBet;
-tiles.forEach((t,j)=>{if(mineSet.has(j)){t.textContent='💣';t.classList.add('bomb')}})}
-else{b.textContent='💎';b.classList.add('safe');mineOpen++;
-mineBar.textContent='Multiplier '+mineMult().toFixed(2)+'x | Win '+Math.round(mineBet*mineMult())+' pts';
-mineMsg.textContent='Safe! Cash out or continue?'}};
+b.onclick=()=>{if(!mOn||b.disabled)return;b.disabled=true;
+if(mSet.has(i)){mOn=false;mM.textContent='BOOM! Lost '+mBet;tiles.forEach((x,j)=>{if(mSet.has(j)){x.textContent='💣';x.classList.add('bomb')}})}
+else{b.textContent='💎';b.classList.add('safe');mOpen++;let m=1+mOpen*.4;
+mineBar.textContent='Multiplier '+m.toFixed(2)+'x | Win '+Math.round(mBet*m);mM.textContent='Safe!'}};
 mines.appendChild(b)}}
-function cashMines(){if(!mineOn||!mineOpen)return;mineOn=false;let w=Math.round(mineBet*mineMult());
-balance+=w;showBal();mineMsg.textContent='Cashed '+w+' pts';
-tiles.forEach((t,j)=>{if(mineSet.has(j))t.textContent='💣'})}
+function cashM(){if(!mOn||!mOpen)return;mOn=false;let w=Math.round(mBet*(1+mOpen*.4));balance+=w;showB();mM.textContent='Cashed '+w;
+tiles.forEach((x,j)=>{if(mSet.has(j))x.textContent='💣'})}
 </script></body></html>
