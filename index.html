@@ -41,7 +41,19 @@ Stake <input id="rS" type="number" value="10"><button class="redb" onclick="roul
 <button onclick="balance=1000;showB()">Reset</button><p id="msg"></p>
 <h3>🧾 My Bets History</h3><div id="bets">No bets yet</div>
 <button onclick="clearBets()">🗑️ Clear History</button></div>
-  <script>document.getElementById('tbl').after(document.getElementById('slip'))</script
+  <script>document.getElementById('tbl').after(document.getElementById('slip'))</script<script>
+setTimeout(()=>{
+let extra=[['🇳🇱 Netherlands','ned.1'],['🇧🇪 Belgium','bel.1'],['🇹🇷 Turkey','tur.1'],['🇺🇸 MLS','usa.1'],['🇦🇷 Argentina','arg.1'],['🇲🇽 Mexico','mex.1'],['🇯🇵 Japan','jpn.1'],['🇦🇺 Australia','aus.1']];
+let wb=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('All Week'));
+if(wb){extra.forEach(L=>{let b=document.createElement('button');b.textContent=L[0];b.onclick=()=>league(L[0],L[1]);wb.parentElement.appendChild(b)});
+let m=document.createElement('button');m.textContent='🌍 More Matches';m.onclick=async()=>{box.innerHTML='<h2>🌍 More Matches</h2><p>Loading...</p>';let c=0;for(let L of extra)c+=await getGames(L[0],L[1],7);searchTeam();if(!c)box.innerHTML='No games'};wb.parentElement.appendChild(m)}
+let p=document.createElement('div');p.style.cssText='background:#fff;color:#000;border-radius:12px;padding:15px;margin:15px 0;text-align:center';
+p.innerHTML='<h2>🥅 Penalty Shootout</h2><p>Pick corner. Win 2.8x stake!</p><input id="penAmt" type="number" value="50" style="width:90px;padding:8px"> <button onclick="pen(0)">⬅️ Left</button> <button onclick="pen(1)">⬆️ Center</button> <button onclick="pen(2)">➡️ Right</button><p id="penMsg"></p>';
+slip.after(p);
+window.pen=n=>{let a=+penAmt.value||0;if(a<=0||a>balance){penMsg.textContent='⚠️ Check stake / balance';return}balance-=a;let k=Math.floor(Math.random()*3);if(k==n){penMsg.textContent='🧤 Saved! Keeper went same way. Lost KES '+a}else{let w=Math.round(a*2.8);balance+=w;penMsg.textContent='⚽ GOAL! Won KES '+w}showB()};
+setInterval(()=>{try{localStorage.setItem('bal',balance)}catch(e){}},1000);
+},800);
+</script>
   <script src="FD.js"></script> <script>
 let balance=+localStorage.getItem('bal')||1000,picks={},cats={};
 let LEAGUES=[['🏴 Premier League','eng.1'],['⭐ Champions League','uefa.champions'],['🇪🇸 LaLiga','esp.1'],
