@@ -7,8 +7,13 @@ button.sel{background:#ff9800}input{padding:10px;width:80px;font-size:16px}.big{
 #sky{background:linear-gradient(#87ceeb,#e0f7ff);height:180px;border-radius:12px;position:relative;overflow:hidden}
 #plane{font-size:45px;position:absolute;left:5%;bottom:10%}#avi{font-size:42px;font-weight:bold;text-align:center;text-shadow:2px 2px 4px #000;position:relative;z-index:2}
 #avi.red{color:red}#slot{background:#000;border:4px solid gold;border-radius:15px;padding:20px;letter-spacing:12px}
-#slot.jackpot{background:gold;color:#000}#mineBar{background:#000;color:#00e676;padding:10px;border-radius:10px;text-align:center;font-weight:bold}</style></head><body>
-<h1>⚽ Bismaroo Betting</h1><p>Balance: <b id="bal"></b> pts</p><div id="box">Loading...</div>
+#slot.jackpot{background:gold;color:#000}#mineBar{background:#000;color:#00e676;padding:10px;border-radius:10px;text-align:center;font-weight:bold}
+table{width:100%;background:#fff;color:#000;border-radius:10px}td,th{padding:6px;text-align:left}.live{color:red;font-weight:bold}</style></head><body>
+<h1>⚽ Bismaroo Betting</h1><p>Balance: <b id="bal"></b> pts</p>
+<div><button onclick="load()">🌍 All / Live</button><button onclick="league(4328)">🏴 Premier</button>
+<button onclick="league(4480)">⭐ UCL</button><button onclick="league(4335)">🇪🇸 LaLiga</button>
+<button onclick="league(4332)">🇮🇹 SerieA</button><button onclick="league(4331)">🇩🇪 Bundesliga</button></div>
+<div id="box">Loading...</div><div id="tbl"></div>
 <div class="game"><h3>✈️ Aviator</h3><div id="sky"><div id="avi">1.00x</div><div id="plane">✈️</div></div>
 Stake <input id="aS" type="number" value="10"><button onclick="startA()">Start</button><button onclick="cashA()">Cash Out</button><p id="aM"></p></div>
 <div class="game"><h3>🎰 Slot</h3><div class="big" id="slot">🍒 🍋 ⭐</div>
@@ -23,14 +28,25 @@ Stake <input id="mS" type="number" value="10"><button onclick="startM()">Start</
 let balance=+localStorage.getItem('bal')||1000,picks={};
 function showB(){bal.textContent=balance;localStorage.setItem('bal',balance)}showB();
 function od(n){let h=0;for(let c of n)h+=c.charCodeAt(0);return[(1.4+h%18/10).toFixed(2),(2.8+h%15/10).toFixed(2),(1.6+h*7%22/10).toFixed(2)]}
-function addM(a,b,d){let o=od(a+b),e=document.createElement('div');e.className='match';e.innerHTML='<b>'+a+' vs '+b+'</b><br><small>'+d+'</small><br>';
+function addM(e){let a=e.strHomeTeam,b=e.strAwayTeam;if(!a||!b)return;let o=od(a+b),d=document.createElement('div');d.className='match';
+let sc=e.intHomeScore!=null?' <span class="live">'+e.intHomeScore+'-'+e.intAwayScore+' '+(e.strStatus||'')+'</span>':'';
+d.innerHTML='<b>'+a+' vs '+b+'</b>'+sc+'<br><small>'+(e.strLeague||'')+' '+(e.dateEvent||'')+'</small><br>';
 ['1','X','2'].forEach((t,i)=>{let x=document.createElement('button');x.textContent=t+' '+o[i];x.onclick=()=>{let k=a+b;
 if(picks[k]&&picks[k].btn==x){delete picks[k];x.classList.remove('sel')}else{if(picks[k])picks[k].btn.classList.remove('sel');
-picks[k]={name:t=='1'?a:t=='2'?b:'Draw',odds:+o[i],btn:x};x.classList.add('sel')}upd()};e.appendChild(x)});box.appendChild(e)}
-async function load(){box.innerHTML='';let c=0;for(let i=0;i<3;i++){let d=new Date();d.setDate(d.getDate()+i);let s=d.toISOString().slice(0,10);
+picks[k]={name:t=='1'?a:t=='2'?b:'Draw',odds:+o[i],btn:x};x.classList.add('sel')}upd()};d.appendChild(x)});box.appendChild(d)}
+async function load(){box.innerHTML='Loading live...';tbl.innerHTML='';let c=0;
+for(let i=0;i<2;i++){let d=new Date();d.setDate(d.getDate()+i);let s=d.toISOString().slice(0,10);
 try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d='+s+'&s=Soccer'),j=await r.json();
-(j.events||[]).forEach(e=>{let p=e.strEvent.split(' vs ');if(p.length==2){addM(p[0],p[1],s);c++}})}catch(e){}}if(!c)box.textContent='No games'}
-load();setInterval(load,300000);
+(j.events||[]).forEach(e=>{addM(e);c++})}catch(e){}}if(!c)box.textContent='No games'}
+async function league(id){box.innerHTML='Loading league...';tbl.innerHTML='';
+try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id='+id),j=await r.json();
+box.innerHTML='';(j.events||[]).forEach(addM);if(!j.events)box.textContent='No upcoming games'}catch(e){box.textContent='Error'}
+let y=new Date().getFullYear(),m=new Date().getMonth(),season=(m>=6?y:y-1)+'-'+(m>=6?y+1:y);
+try{let r=await fetch('https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l='+id+'&s='+season),j=await r.json();
+if(j.table){let h='<h3>📊 Table</h3><table><tr><th>#</th><th>Team</th><th>Pts</th></tr>';
+j.table.slice(0,10).forEach((t,i)=>h+='<tr><td>'+(i+1)+'</td><td>'+t.strTeam+'</td><td>'+t.intPoints+'</td></tr>');
+tbl.innerHTML=h+'</table>'}}catch(e){}}
+load();
 function tO(){let a=Object.values(picks);return a.length?a.reduce((x,p)=>x*p.odds,1):0}
 function upd(){let a=Object.values(picks);pick.innerHTML=a.length?a.map(p=>p.name+' @ '+p.odds).join('<br>'):'No selection';
 total.textContent=tO().toFixed(2);win.textContent=(stake.value*tO()).toFixed(2)}stake.oninput=upd;
