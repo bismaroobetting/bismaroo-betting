@@ -217,5 +217,73 @@ let o=slip.reduce((a,x)=>a*x[1],1);balance-=s;saveBal();
 alert('✅ Bet placed! Total Odds '+o.toFixed(2)+
 ' Stake '+s+' Possible Win '+Math.floor(s*o)+' pts');
 slip=[];drawSlip()}
-//PART3
+function poster(){
+let c=document.createElement('canvas');
+c.width=800;c.height=1000;let x=c.getContext('2d');
+x.fillStyle='#04240f';x.fillRect(0,0,800,1000);
+x.fillStyle='#00e676';x.textAlign='center';
+x.font='bold 64px Arial';
+x.fillText('BISMAROO',400,250);x.fillText('BETTING',400,340);
+x.fillStyle='#fff';x.font='36px Arial';
+x.fillText('All Games This Week',400,470);
+let a=document.createElement('a');
+a.download='bismaroo-poster.png';
+a.href=c.toDataURL();a.click()}
+let avTimer,avMult=1,avStake=0,avPlaying=false;
+function avStart(){if(avPlaying)return;
+avStake=+document.getElementById('avStake').value;
+if(!avStake||avStake>balance)return alert('Invalid stake');
+balance-=avStake;saveBal();avPlaying=true;avMult=1;
+let crash=1+Math.random()*Math.random()*8;
+avTimer=setInterval(()=>{avMult+=0.02+avMult*0.01;
+document.getElementById('mult').textContent=avMult.toFixed(2)+'x';
+let p=document.getElementById('plane');
+p.style.left=Math.min(80,10+avMult*12)+'%';
+p.style.bottom=Math.min(120,10+avMult*18)+'px';
+if(avMult>=crash){clearInterval(avTimer);avPlaying=false;
+document.getElementById('avMsg').textContent=
+'Crashed at '+crash.toFixed(2)+'x'}},100)}
+function avCash(){if(!avPlaying)return;
+clearInterval(avTimer);avPlaying=false;
+let win=Math.floor(avStake*avMult);balance+=win;saveBal();
+document.getElementById('avMsg').textContent=
+'Cashed out '+win+' pts at '+avMult.toFixed(2)+'x'}
+function spin(){
+let s=+document.getElementById('slotStake').value;
+if(!s||s>balance)return alert('Invalid stake');balance-=s;
+let sym=['🍒','🍋','⭐','🔔','💎','7️⃣'];
+let r=[0,0,0].map(()=>sym[Math.floor(Math.random()*sym.length)]);
+document.getElementById('slotBox').textContent=r.join(' ');
+let win=r[0]==r[1]&&r[1]==r[2]?s*10:
+(r[0]==r[1]||r[1]==r[2]||r[0]==r[2]?s*2:0);
+balance+=win;saveBal();
+document.getElementById('slotMsg').textContent=
+win?'You won '+win+' pts':'Try again'}
+let mines=new Set(),minePlaying=false,mineStake=0,mineCount=0;
+function drawMines(){
+let g=document.getElementById('mineGrid');g.innerHTML='';
+for(let i=0;i<25;i++){
+let b=document.createElement('button');b.textContent='⬛';
+b.onclick=()=>mineClick(i,b);g.appendChild(b)}}drawMines();
+function mineStart(){
+mineStake=+document.getElementById('mineStake').value;
+if(!mineStake||mineStake>balance)return alert('Invalid stake');
+balance-=mineStake;saveBal();mines.clear();
+while(mines.size<3)mines.add(Math.floor(Math.random()*25));
+minePlaying=true;mineCount=0;drawMines();
+document.getElementById('mineMsg').textContent=
+'Multiplier 1.00x | Win 0'}
+function mineClick(i,b){
+if(!minePlaying||b.disabled)return;b.disabled=true;
+if(mines.has(i)){b.textContent='💣';minePlaying=false;
+document.getElementById('mineMsg').textContent='Boom! Game over'}
+else{b.textContent='💎';mineCount++;
+let m=Math.pow(1.25,mineCount);
+document.getElementById('mineMsg').textContent=
+'Multiplier '+m.toFixed(2)+'x | Win '+Math.floor(mineStake*m)}}
+function mineCash(){if(!minePlaying||!mineCount)return;
+let win=Math.floor(mineStake*Math.pow(1.25,mineCount));
+balance+=win;saveBal();minePlaying=false;
+document.getElementById('mineMsg').textContent=
+'Cashed out '+win+' pts'}
 </script></body></html>
