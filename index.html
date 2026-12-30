@@ -127,23 +127,5 @@ M.push(['Serie A','Como','Lecce','Jan 3 5:00 PM']);
 M.push(['Serie A','Udinese','Atalanta','Jan 3 5:00 PM']);
 M.push(['Serie A','Parma','Napoli','Jan 3 8:00 PM']);
 M.push(['Serie A','Bologna','Juventus','Jan 3 10:45 PM']);
-function btn(label,team,odd,cls){
-return "<button class='"+cls+"' onclick='bet(this)' "+
-"data-team='"+team+"' data-odd='"+odd+"'>"+
-label+" "+odd+"</button>";
-}
-let last='',html='';
-M.forEach(x=>{
-let o=odds(x[1]+x[2]+x[3]);
-if(x[0]!=last){
-html+="<div class='head' data-l='"+x[0]+"'>🏆 "+x[0]+"</div>";
-last=x[0]}
-html+="<div class='match' data-l='"+x[0]+"'>";
-html+="<b>"+x[1]+" vs "+x[2]+"</b>";
-html+="<div class='time'>📅 "+x[0]+" - "+x[3]+"</div>";
-html+="<div class='odds'>";
-html+=btn('1',x[1],o[0],'');
-html+=btn('X','Draw '+x[1],o[1],'');
-html+=btn('2',x[2],o[2],'')+'<br>';
-html+=btn('Over 2.5','Over 2.5 '+x[1],'1.85','orange');
-html+=btn('Under 2.5','Under 2.5 '+x[1],'1.85','')+'
+//PART2
+</script></body></html>
