@@ -91,11 +91,11 @@ d.appendChild(document.createElement('br'));
 let lb=document.createElement('button');lb.textContent='👥 Lineup';let ld=document.createElement('div');
 lb.onclick=()=>lineup(e.id,code,ld);d.appendChild(lb);d.appendChild(ld);catBox(name).appendChild(d);return 1}
 async function getGames(name,code,days){try{
-let u='https://site.api.espn.com/apis/site/v2/sports/soccer/'+code+'/scoreboard';
-let r=await fetch(u+'?dates='+range(days)+'&limit=100'),j=await r.json();
+let u='https://site.api.espn.com/apis/site/v2/sports/soccer/'+code+'/scoreboar
+ let r=await fetch(u+'?dates='+fmt(a)+'-'+fmt(new Date(Date.now()+days*864e5))+'&limit=100'),j=await r.json();
 if(!j.events||!j.events.length){r=await fetch(u+'?limit=100');j=await r.json()}
 let c=0;(j.events||[]).forEach(e=>c+=addM(e,name,code));return c}catch(e){return 0}}
-async function lineup(id,code,el){el.className='lineup';let x='<button class="x" onclick="closeLine(this)">❌ X</button>';
+async function lineup(id,code,el){el.className='lineup';let x='<button class="x" onclick="closeLine(this)">❌ X</button
 el.innerHTML=x+'Loading lineup...';
 try{let r=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+code+'/summary?event='+id),j=await r.json();
 let out='';(j.rosters||[]).forEach(t=>{out+='<b>'+t.team.displayName+'</b><br>';
