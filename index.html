@@ -45,7 +45,7 @@ function odds(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))%997;return [(1.
 async function getGames(name,code){
 try{
 let a=new Date(),u='https://site.api.espn.com/apis/site/v2/sports/soccer/'+code+'/scoreboard';
-let r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(u+'?dates='+fmt(a)+'-'+fmt(new Date(Date.now()+14*864e5))+'&limit=100'),{signal:AbortSignal.timeout(5000)});
+let r=await fetch('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u),{signal:AbortSignal.timeout(8000)});
 let j=await r.json(),html='';
 (j.events||[]).forEach(e=>{
 let c=e.competitions[0],h=c.competitors.find(x=>x.homeAway=='home'),aw=c.competitors.find(x=>x.homeAway=='away');
