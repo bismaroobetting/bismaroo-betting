@@ -3,30 +3,37 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bismaroo Betting</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#062b18;color:#fff;padding:14px}
-h1{font-size:22px}.sub{text-align:center;margin:8px}
-button{background:#12c95c;color:#fff;border:0;border-radius:22px;padding:10px 16px;font-weight:bold;margin:4px}
-input{width:100%;padding:13px;border-radius:24px;border:0;margin:7px 0;font-size:16px}
-.card{background:#0a3d22;border:1px solid #1e7a45;border-radius:14px;padding:14px;margin:14px 0}
-.match{background:#fff;color:#111;border-radius:10px;padding:10px;margin:8px 0}
-.odds{display:flex;gap:6px}.odds button{flex:1;background:#e8fff1;color:#063;border:1px solid #12c95c}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#04240f;color:#fff;padding:14px}
+h1{text-align:center;color:#00e676;font-size:30px}
+button{background:#00c853;color:#fff;border:0;border-radius:8px;padding:11px 14px;font-weight:bold;margin:4px;font-size:15px}
+input{width:100%;padding:14px;border-radius:8px;border:0;margin:8px 0;font-size:16px}
+.head{background:#00c853;border-radius:8px;padding:13px;font-size:21px;font-weight:bold;margin:16px 0 10px}
+.card{background:#0a3d22;border-radius:14px;padding:14px;margin:14px 0}
+.match{background:#0d3b1e;border-radius:12px;padding:14px;margin:12px 0}
+.match b{font-size:17px}.time{color:#d7ffe2;margin:5px 0 8px}
+.odds button{min-width:82px}.orange{background:#ff9800}
 #sky{height:180px;border-radius:12px;background:linear-gradient(#8fd8f2,#e8fbff);position:relative;overflow:hidden}
-#mult{text-align:center;font-size:34px;font-weight:bold;padding-top:8px}
+#mult{text-align:center;font-size:34px;font-weight:bold;padding-top:8px;color:#063}
 #plane{position:absolute;left:10px;bottom:10px;font-size:52px}
 #slotBox{font-size:42px;text-align:center;background:#000;border:3px solid gold;border-radius:14px;padding:18px}
 #mineGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-#mineGrid button{height:48px;border-radius:8px;background:#145c33;font-size:20px}
-a{color:#fff}
+#mineGrid button{height:48px;background:#145c33;font-size:20px}
+a{text-decoration:none}
 </style></head><body>
 <h1>⚽ Bismaroo Betting</h1>
-<div>Balance: <b id="bal">1000</b> pts</div>
-<h1>⚽ Bismaroo Betting</h1>
-<div class="sub">Live scores • Odds • Free games</div>
-<a href="https://wa.me/?text=Join%20Bismaroo%20Betting" target="_blank">📲 Share WhatsApp</a>
+<div>Balance: <b id="bal">1000</b> pts</div><br>
+<a href="https://wa.me/?text=Join%20Bismaroo%20Betting%20https://bismaroobetting.github.io/bismaroo-betting/" target="_blank"><button>📲 Share WhatsApp</button></a>
 <button onclick="poster()">🖼️ Download Poster</button>
-<div><button onclick="cat('')">⚽ All</button><button onclick="cat('Today')">🔥 Today</button><button onclick="cat('PL ')">🏴 Premier League</button><button onclick="cat('La Liga')">🇪🇸 La Liga</button><button onclick="cat('Serie A')">🇮🇹 Serie A</button><button onclick="showTable()">📊 Table</button></div><div id="tbl"></div>
-<input id="search" placeholder="🔍 Search team e.g. Arsenal, Chelsea" oninput="filterMatches()">
-<div id="box">Loading...</div>
+<input id="search" placeholder="🔍 Search team e.g. Arsenal, Chelsea, Manchester" oninput="filterMatches()">
+<div>
+<button onclick="cat('')">📅 All Week / Live</button><button onclick="cat('Premier League')">🏴 Premier League</button><button onclick="cat('Champions League')">⭐ Champions League</button>
+<button onclick="cat('La Liga')">🇪🇸 LaLiga</button><button onclick="cat('Serie A')">🇮🇹 Serie A</button><button onclick="cat('Bundesliga')">🇩🇪 Bundesliga</button><button onclick="cat('Ligue 1')">🇫🇷 France Ligue 1</button>
+<button onclick="cat('Netherlands')">🇳🇱 Netherlands</button><button onclick="cat('Portugal')">🇵🇹 Portugal</button><button onclick="cat('Scotland')">🏴 Scotland</button><button onclick="cat('Championship')">🏴 Championship</button>
+<button onclick="cat('Brazil')">🇧🇷 Brazil</button><button onclick="cat('MLS')">🇺🇸 MLS</button><button onclick="showTable()">📊 Table</button>
+</div>
+<div id="tbl"></div>
+<div class="head">📅 All Games This Week</div>
+<div id="box"></div>
 <div class="card"><h2>✈️ Aviator</h2><div id="sky"><div id="mult">1.00x</div><div id="plane">✈️</div></div>
 <label>Stake</label><input id="avStake" type="number" value="10">
 <button onclick="avStart()">Start</button><button onclick="avCash()">Cash Out</button><p id="avMsg"></p></div>
@@ -40,35 +47,16 @@ a{color:#fff}
 let balance=+localStorage.getItem('bal')||1000;
 const balEl=document.getElementById('bal'),box=document.getElementById('box');
 function saveBal(){balEl.textContent=balance;localStorage.setItem('bal',balance)}saveBal();
-function fmt(d){return d.toISOString().slice(0,10).replaceAll('-','')}
-const LEAGUES=[['Premier League','eng.1'],['La Liga','esp.1'],['Bundesliga','ger.1'],['Serie A','ita.1'],['Ligue 1','fra.1'],['Champions League','uefa.champions'],['Europa League','uefa.europa'],['Championship','eng.2']];
 function odds(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))%997;return [(1.4+h%180/100).toFixed(2),(2.8+h%140/100).toFixed(2),(1.6+(h*7)%220/100).toFixed(2)]}
-async function getGames(name,code){
-try{
-let a=new Date(),u='https://site.api.espn.com/apis/site/v2/sports/soccer/'+code+'/scoreboard';
-let r=await fetch('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u),{signal:AbortSignal.timeout(8000)});
-let j=await r.json(),html='';
-(j.events||[]).forEach(e=>{
-let c=e.competitions[0],h=c.competitors.find(x=>x.homeAway=='home'),aw=c.competitors.find(x=>x.homeAway=='away');
-if(!h||!aw)return;
-let o=odds(h.team.displayName+aw.team.displayName);
-html+='<div class="match"><b>'+h.team.displayName+' vs '+aw.team.displayName+'</b><br>'+new Date(e.date).toLocaleString()+'<br>Score: '+h.score+' - '+aw.score+'<div class="odds"><button onclick="bet(\''+h.team.displayName.replaceAll("'","")+'\','+o[0]+')">1<br>'+o[0]+'</button><button onclick="bet(\'Draw\','+o[1]+')">X<br>'+o[1]+'</button><button onclick="bet(\''+aw.team.displayName.replaceAll("'","")+'\','+o[2]+')">2<br>'+o[2]+'</button></div></div>';
-});
-return html?'<div class="card"><h2>'+name+'</h2>'+html+'</div>':'';
-}catch(e){return ''}
-}
-async function load(){
-box.innerHTML='Loading...';let done=false;
-await Promise.all(LEAGUES.map(async L=>{
-let h=await getGames(L[0],L[1]);
-if(h){if(!done){box.innerHTML='';done=true}box.innerHTML+=h}
-}));
-if(!done){let m=[['Coventry City','Brentford','PL Today 10:30 PM'],['Crystal Palace','Bournemouth','PL Today 10:30 PM'],['Fulham','Arsenal','PL Today 10:30 PM'],['Manchester United','Sunderland','PL Today 10:30 PM'],['Newcastle United','Nottingham Forest','PL Today 10:30 PM'],['Aston Villa','Liverpool','PL Today 11:15 PM'],['Ipswich Town','Chelsea','PL Today 11:15 PM'],['Leeds United','Everton','PL Jan 1 11:00 PM'],['Brighton','Manchester United','PL Jan 2 3:30 PM'],['Arsenal','Ipswich Town','PL Jan 2 6:00 PM'],['Brentford','Crystal Palace','PL Jan 2 6:00 PM'],['Liverpool','Coventry City','PL Jan 2 6:00 PM'],['Nottingham Forest','Fulham','PL Jan 2 6:00 PM'],['Sunderland','Hull City','PL Jan 2 6:00 PM'],['Bournemouth','Aston Villa','PL Jan 2 8:30 PM'],['Chelsea','Newcastle United','PL Jan 3 5:00 PM'],['Manchester City','Tottenham','PL Jan 3 7:30 PM'],['Arsenal','Brentford','PL Jan 5 10:30 PM'],['Brighton','Bournemouth','PL Jan 5 10:30 PM'],['Everton','Aston Villa','PL Jan 5 10:30 PM'],['Nottingham Forest','Hull City','PL Jan 5 10:30 PM'],['Sunderland','Liverpool','PL Jan 5 11:15 PM'],['Crystal Palace','Chelsea','PL Jan 6 10:30 PM'],['Fulham','Tottenham','PL Jan 6 10:30 PM'],['Ipswich Town','Coventry City','PL Jan 6 10:30 PM'],['Leeds United','Manchester City','PL Jan 6 11:15 PM'],['Manchester United','Newcastle United','PL Jan 7 11:00 PM'],['Rayo Vallecano','Atletico Madrid','La Liga Jan 2 4:00 PM'],['Levante','Valencia','La Liga Jan 2 6:15 PM'],['Real Sociedad','Osasuna','La Liga Jan 2 8:30 PM'],['Espanyol','Barcelona','La Liga Jan 2 11:00 PM'],['Villarreal','Sevilla','La Liga Jan 3 4:00 PM'],['Real Madrid','Getafe','La Liga Jan 3 6:15 PM'],['Malaga','Elche','La Liga Jan 3 8:30 PM'],['Racing Santander','Athletic Bilbao','La Liga Jan 3 8:30 PM'],['Celta Vigo','Deportivo La Coruna','La Liga Jan 3 11:00 PM'],['Real Betis','Alaves','La Liga Jan 4 11:00 PM'],['Cagliari','Genoa','Serie A Jan 2 2:30 PM'],['Fiorentina','Lazio','Serie A Jan 2 5:00 PM'],['Torino','Venezia','Serie A Jan 2 5:00 PM'],['Roma','Frosinone','Serie A Jan 2 8:00 PM'],['Monza','AC Milan','Serie A Jan 2 10:45 PM'],['Inter','Sassuolo','Serie A Jan 3 2:30 PM'],['Como','Lecce','Serie A Jan 3 5:00 PM'],['Udinese','Atalanta','Serie A Jan 3 5:00 PM'],['Parma','Napoli','Serie A Jan 3 8:00 PM'],['Bologna','Juventus','Serie A Jan 3 10:45 PM']];box.innerHTML='<div class="card"><h2>⚽ All Matches - Bet Now</h2>'+m.map(x=>{let o=odds(x[0]+x[1]+x[2]);return '<div class="match"><b>'+x[0]+' vs '+x[1]+'</b><br>'+x[2]+'<div class="odds"><button onclick="bet(\''+x[0]+'\','+o[0]+')">1<br>'+o[0]+'</button><button onclick="bet(\'Draw\','+o[1]+')">X<br>'+o[1]+'</button><button onclick="bet(\''+x[1]+'\','+o[2]+')">2<br>'+o[2]+'</button></div></div>'}).join('')+'</div>'}
-}
+let M=[['Premier League','Coventry City','Brentford','Today 10:30 PM'],['Premier League','Crystal Palace','Bournemouth','Today 10:30 PM'],['Premier League','Fulham','Arsenal','Today 10:30 PM'],['Premier League','Manchester United','Sunderland','Today 10:30 PM'],['Premier League','Newcastle United','Nottingham Forest','Today 10:30 PM'],['Premier League','Aston Villa','Liverpool','Today 11:15 PM'],['Premier League','Ipswich Town','Chelsea','Today 11:15 PM'],['Premier League','Leeds United','Everton','Jan 1 11:00 PM'],['Premier League','Brighton','Manchester United','Jan 2 3:30 PM'],['Premier League','Arsenal','Ipswich Town','Jan 2 6:00 PM'],['Premier League','Brentford','Crystal Palace','Jan 2 6:00 PM'],['Premier League','Liverpool','Coventry City','Jan 2 6:00 PM'],['Premier League','Nottingham Forest','Fulham','Jan 2 6:00 PM'],['Premier League','Sunderland','Hull City','Jan 2 6:00 PM'],['Premier League','Bournemouth','Aston Villa','Jan 2 8:30 PM'],['Premier League','Chelsea','Newcastle United','Jan 3 5:00 PM'],['Premier League','Manchester City','Tottenham','Jan 3 7:30 PM'],['Premier League','Arsenal','Brentford','Jan 5 10:30 PM'],['Premier League','Brighton','Bournemouth','Jan 5 10:30 PM'],['Premier League','Everton','Aston Villa','Jan 5 10:30 PM'],['Premier League','Nottingham Forest','Hull City','Jan 5 10:30 PM'],['Premier League','Sunderland','Liverpool','Jan 5 11:15 PM'],['Premier League','Crystal Palace','Chelsea','Jan 6 10:30 PM'],['Premier League','Fulham','Tottenham','Jan 6 10:30 PM'],['Premier League','Ipswich Town','Coventry City','Jan 6 10:30 PM'],['Premier League','Leeds United','Manchester City','Jan 6 11:15 PM'],['Premier League','Manchester United','Newcastle United','Jan 7 11:00 PM'],['La Liga','Rayo Vallecano','Atletico Madrid','Jan 2 4:00 PM'],['La Liga','Levante','Valencia','Jan 2 6:15 PM'],['La Liga','Real Sociedad','Osasuna','Jan 2 8:30 PM'],['La Liga','Espanyol','Barcelona','Jan 2 11:00 PM'],['La Liga','Villarreal','Sevilla','Jan 3 4:00 PM'],['La Liga','Real Madrid','Getafe','Jan 3 6:15 PM'],['La Liga','Malaga','Elche','Jan 3 8:30 PM'],['La Liga','Racing Santander','Athletic Bilbao','Jan 3 8:30 PM'],['La Liga','Celta Vigo','Deportivo La Coruna','Jan 3 11:00 PM'],['La Liga','Real Betis','Alaves','Jan 4 11:00 PM'],['Serie A','Cagliari','Genoa','Jan 2 2:30 PM'],['Serie A','Fiorentina','Lazio','Jan 2 5:00 PM'],['Serie A','Torino','Venezia','Jan 2 5:00 PM'],['Serie A','Roma','Frosinone','Jan 2 8:00 PM'],['Serie A','Monza','AC Milan','Jan 2 10:45 PM'],['Serie A','Inter','Sassuolo','Jan 3 2:30 PM'],['Serie A','Como','Lecce','Jan 3 5:00 PM'],['Serie A','Udinese','Atalanta','Jan 3 5:00 PM'],['Serie A','Parma','Napoli','Jan 3 8:00 PM'],['Serie A','Bologna','Juventus','Jan 3 10:45 PM']];
+let last='';
+box.innerHTML=M.map(x=>{let o=odds(x[1]+x[2]+x[3]);let h=x[0]!=last?'<div class="head">🏆 '+x[0]+'</div>':'';last=x[0];
+return h+'<div class="match" data-l="'+x[0]+'"><b>'+x[1]+' vs '+x[2]+'</b><div class="time">📅 '+x[0]+' • '+x[3]+'</div><div class="odds"><button onclick="bet(\''+x[1]+'\','+o[0]+')">1 '+o[0]+'</button><button onclick="bet(\'Draw '+x[1]+'\','+o[1]+')">X '+o[1]+'</button><button onclick="bet(\''+x[2]+'\','+o[2]+')">2 '+o[2]+'</button><br><button class="orange" onclick="bet(\'Over 2.5 '+x[1]+'\',1.85)">Over 2.5 1.85</button><button onclick="bet(\'Under 2.5 '+x[1]+'\',1.85)">Under 2.5 1.85</button><br><button onclick="bet(\'BTTS Yes '+x[1]+'\',1.75)">BTTS Yes 1.75</button><button onclick="bet(\'BTTS No '+x[1]+'\',1.95)">BTTS No 1.95</button><button onclick="alert(\'Lineup: '+x[1]+' vs '+x[2]+'\\nLineup itatoka 1 hour before kickoff\')">👥 Lineup</button></div></div>'}).join('');
+function cat(q){document.querySelectorAll('.match').forEach(m=>m.style.display=!q||m.dataset.l==q?'':'none');document.querySelectorAll('.head').forEach((h,i)=>{if(i)h.style.display=!q||h.textContent.includes(q)?'':'none'})}
 function filterMatches(){let q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('.match').forEach(m=>m.style.display=m.textContent.toLowerCase().includes(q)?'':'none')}
-  function cat(q){document.querySelectorAll('.match').forEach(m=>m.style.display=m.textContent.includes(q)?'':'none')}function showTable(){let t=document.getElementById('tbl');t.innerHTML=t.innerHTML?'':'<div class="card"><h2>📊 Premier League Table</h2>1. Arsenal - 38 pts<br>2. Man City - 35 pts<br>3. Brighton - 34 pts<br>4. Leeds - 30 pts<br>5. Liverpool - 30 pts<br>6. Aston Villa - 28 pts<br>7. Brentford - 26 pts<br>8. Chelsea - 26 pts</div>'}
-function bet(team,odd){let s=+prompt('Stake pts for '+team+' @ '+odd,10);if(!s||s>balance)return alert('Invalid stake / low balance');balance-=s;saveBal();alert('Bet placed: '+team+' stake '+s+' possible win '+Math.floor(s*odd))}
-function poster(){let c=document.createElement('canvas');c.width=800;c.height=1000;let x=c.getContext('2d');x.fillStyle='#062b18';x.fillRect(0,0,800,1000);x.fillStyle='#fff';x.textAlign='center';x.font='bold 64px Arial';x.fillText('BISMAROO',400,250);x.fillText('BETTING',400,340);x.font='36px Arial';x.fillText('Live scores • Odds • Free games',400,470);x.fillText('Aviator • Slot • Mines',400,560);let a=document.createElement('a');a.download='bismaroo-poster.png';a.href=c.toDataURL();a.click()}
+function showTable(){let t=document.getElementById('tbl');t.innerHTML=t.innerHTML?'':'<div class="card"><h2>📊 Premier League Table</h2>1. Arsenal - 38 pts<br>2. Man City - 35 pts<br>3. Brighton - 34 pts<br>4. Leeds - 30 pts<br>5. Liverpool - 30 pts<br>6. Aston Villa - 28 pts<br>7. Brentford - 26 pts<br>8. Chelsea - 26 pts</div>'}
+function bet(team,odd){let s=+prompt('Stake pts for '+team+' @ '+odd,10);if(!s||s>balance)return alert('Invalid stake / low balance');balance-=s;saveBal();alert('✅ Bet placed: '+team+'\nStake '+s+' pts\nPossible win '+Math.floor(s*odd)+' pts')}
+function poster(){let c=document.createElement('canvas');c.width=800;c.height=1000;let x=c.getContext('2d');x.fillStyle='#04240f';x.fillRect(0,0,800,1000);x.fillStyle='#00e676';x.textAlign='center';x.font='bold 64px Arial';x.fillText('BISMAROO',400,250);x.fillText('BETTING',400,340);x.fillStyle='#fff';x.font='36px Arial';x.fillText('All Games This Week',400,470);x.fillText('Aviator • Slot • Mines',400,560);let a=document.createElement('a');a.download='bismaroo-poster.png';a.href=c.toDataURL();a.click()}
 let avTimer,avMult=1,avStake=0,avPlaying=false;
 function avStart(){if(avPlaying)return;avStake=+document.getElementById('avStake').value;if(!avStake||avStake>balance)return alert('Invalid stake');balance-=avStake;saveBal();avPlaying=true;avMult=1;let crash=1+Math.random()*Math.random()*8;
 avTimer=setInterval(()=>{avMult+=0.02+avMult*0.01;document.getElementById('mult').textContent=avMult.toFixed(2)+'x';let p=document.getElementById('plane');p.style.left=Math.min(80,10+avMult*12)+'%';p.style.bottom=Math.min(120,10+avMult*18)+'px';
@@ -81,5 +69,4 @@ function drawMines(){let g=document.getElementById('mineGrid');g.innerHTML='';fo
 function mineStart(){mineStake=+document.getElementById('mineStake').value;if(!mineStake||mineStake>balance)return alert('Invalid stake');balance-=mineStake;saveBal();mines.clear();while(mines.size<3)mines.add(Math.floor(Math.random()*25));minePlaying=true;mineCount=0;drawMines();document.getElementById('mineMsg').textContent='Multiplier 1.00x | Win 0'}
 function mineClick(i,b){if(!minePlaying||b.disabled)return;b.disabled=true;if(mines.has(i)){b.textContent='💣';minePlaying=false;document.getElementById('mineMsg').textContent='Boom! Game over'}else{b.textContent='💎';mineCount++;let m=Math.pow(1.25,mineCount);document.getElementById('mineMsg').textContent='Multiplier '+m.toFixed(2)+'x | Win '+Math.floor(mineStake*m)}}
 function mineCash(){if(!minePlaying||!mineCount)return;let win=Math.floor(mineStake*Math.pow(1.25,mineCount));balance+=win;saveBal();minePlaying=false;document.getElementById('mineMsg').textContent='Cashed out '+win+' pts'}
-load();
 </script></body></html>
