@@ -1,126 +1,98 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bismaroo</title>
-<style>body{background:#0b1f14;color:#fff;font-family:Arial;padding:15px}h1{color:#00e676;text-align:center}
-h2{background:#00c853;padding:10px;border-radius:10px;margin-top:20px}
-.match,.game{background:#173d27;padding:15px;margin:12px 0;border-radius:12px}button{background:#00c853;color:#fff;border:0;padding:12px;margin:5px;border-radius:8px;font-size:16px}
-button.sel{background:#ff9800}input{padding:10px;width:80px;font-size:16px}.big{font-size:40px;text-align:center}
-#q{width:90%;border-radius:10px;margin:10px 0}
-#slip{background:#fff;color:#000;padding:15px;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.tile{background:#263238;height:55px;font-size:24px}.tile.safe{background:#00c853}.tile.bomb{background:red}
-#sky{background:linear-gradient(#87ceeb,#e0f7ff);height:180px;border-radius:12px;position:relative;overflow:hidden}
-#plane{font-size:45px;position:absolute;left:5%;bottom:10%}#avi{font-size:42px;font-weight:bold;text-align:center;position:relative;z-index:2}
-#avi.red{color:red}#slot{background:#000;border:4px solid gold;border-radius:15px;padding:20px;letter-spacing:12px}
-#slot.jackpot{background:gold;color:#000}#mineBar{background:#000;color:#00e676;padding:10px;border-radius:10px;text-align:center;font-weight:bold}
-#tbl{overflow-x:auto}table{width:100%;background:#fff;color:#000;border-radius:10px;font-size:13px;border-collapse:collapse}
-td,th{padding:5px;text-align:center}td:nth-child(2){text-align:left}tr:nth-child(even){background:#e8f5e9}.live{color:red;font-weight:bold}
-.lineup{background:#fff;color:#000;padding:10px;border-radius:10px;margin-top:8px;font-size:14px}.x{background:red;float:right;padding:6px 12px}
-.redb{background:red}.blackb{background:#000;border:1px solid #fff}.greenb{background:green}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bismaroo Betting</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#062b18;color:#fff;padding:14px}
+h1{font-size:22px;margin:4px 0}.sub{text-align:center;color:#d8ffe6;margin:8px}
+button{background:#12c95c;color:#fff;border:0;border-radius:22px;padding:10px 16px;font-weight:bold;margin:4px}
+input{width:100%;padding:13px;border-radius:24px;border:0;margin:7px 0;font-size:16px}
+.card{background:#0a3d22;border:1px solid #1e7a45;border-radius:14px;padding:14px;margin:14px 0}
+.match{background:#fff;color:#111;border-radius:10px;padding:10px;margin:8px 0}
+.odds{display:flex;gap:6px}.odds button{flex:1;background:#e8fff1;color:#063;border:1px solid #12c95c}
+#sky{height:180px;border-radius:12px;background:linear-gradient(#8fd8f2,#e8fbff);position:relative;overflow:hidden;color:#fff}
+#mult{text-align:center;font-size:34px;font-weight:bold;padding-top:8px}
+#plane{position:absolute;left:10px;bottom:10px;font-size:52px}
+#slotBox{font-size:42px;text-align:center;background:#000;border:3px solid gold;border-radius:14px;padding:18px}
+#mineGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#mineGrid button{height:48px;border-radius:8px;background:#145c33;font-size:20px}
+a{color:#fff}
+</style>
+</head>
+<body>
+<h1>⚽ Bismaroo Betting</h1>
+<div>Balance: <b id="bal">1000</b> pts</div>
+<h1>⚽ Bismaroo Betting</h1>
+<div class="sub">Live scores • Odds • Free games</div>
+<a href="https://wa.me/?text=Join%20Bismaroo%20Betting" target="_blank">📲 Share WhatsApp</a>
+<button onclick="poster()">🖼️ Download Poster</button>
+<input id="search" placeholder="🔍 Search team e.g. Arsenal, Chelsea, Manchester" oninput="filterMatches()">
+<div id="box">Loading...</div>
 
- <style>body{background:linear-gradient(#0b1f14,#000)}h1{text-align:center;color:#00e676;font-size:32px}.match,.game{box-shadow:0 4px 14px #000;border:1px solid #00c853}button{border-radius:20px;padding:10px 14px;border:0;background:#00c853;color:#fff;font-weight:bold}button.sel{background:#ff9800}</style <h1>⚽ Bismaroo Betting</h1><p>Balance: <b id="bal"></b> pts</p>
-<style>#slip,.slip,#slip *, .slip *{color:#000!important}#slip button,.slip button{color:#fff!important}</styh1
-  <h1>⚽ Bismaroo Betting</h1>
- 
- <style>#btns{display:flex;overflow-x:auto;gap:8px;padding:10px}#btns button{white-space:nowrap;flex:0 0 auto}input{width:90%;padding:13px;border-radius:25px;border:0;margin:10px;font-size:16px}h1{margin:15px 0 5px}p{margin:0 0 10px;color:#ccc}</style <h1>⚽ Bismaroo Betting</h1><p style="text-align:center">Live scores • Odds • Free games</p <button onclick="shareWA()">📲 Share WhatsApp</button><button onclick="poster()">🖼️ Download Poster</button>
-<input id="q" placeholder="🔍 Search team e.g. Arsenal, Chelsea, Manchester" oninput="searchTeam()">
-<div id="btns"></div><div id="box">Loading...</div><div id="tbl"></div>
-<div class="game"><h3>✈️ Aviator</h3><div id="sky"><div id="avi">1.00x</div><div id="plane">✈️</div></div>
-Stake <input id="aS" type="number" value="10"><button onclick="startA()">Start</button><button onclick="cashA()">Cash Out</button><p id="aM"></p></div>
-<div class="game"><h3>🎰 Slot</h3><div class="big" id="slot">🍒 🍋 ⭐</div>
-Stake <input id="sS" type="number" value="10"><button onclick="spin()">Spin</button><p id="sM"></p></div>
-<div class="game"><h3>💣 Mines</h3><div id="mineBar">Multiplier 1.00x | Win 0</div>
-Stake <input id="mS" type="number" value="10"><button onclick="startM()">Start</button><button onclick="cashM()">Cash Out</button>
-<div class="grid" id="mines"></div><p id="mM"></p></div>
-<div class="game"><h3>🎲 Dice - Over 50 wins x2</h3><div class="big" id="dice">🎲 ?</div>
-Stake <input id="dS" type="number" value="10"><button onclick="rollDice()">Roll</button><p id="dM"></p></div>
-<div class="game"><h3>🪙 Coin Flip x2</h3><div class="big" id="coin">🪙</div>
-Stake <input id="cS" type="number" value="10"><button onclick="flip(0)">Heads</button><button onclick="flip(1)">Tails</button><p id="cM"></p></div>
-<div class="game"><h3>🎡 Roulette Red/Black x2 Green x14</h3><div class="big" id="rou">🎡 ?</div>
-Stake <input id="rS" type="number" value="10"><button class="redb" onclick="roulette(0)">Red</button>
-<button class="blackb" onclick="roulette(1)">Black</button><button class="greenb" onclick="roulette(2)">Green</button><p id="rM"></p></div>
-<div id="slip"><h3>Bet Slip Multi</h3><p id="pick">No selection</p>Stake <input id="stake" type="number" value="10">
-<p>Odds <b id="total">0</b> Win <b id="win">0</b></p><button onclick="place()">Place Bet</button>
-<button onclick="balance=1000;showB()">Reset</button><p id="msg"></p>
-<h3>🧾 My Bets History</h3><div id="bets">No bets yet</div>
-<button onclick="clearBets()">🗑️ Clear History</button></div>
-  <script>document.getElementById('tbl').after(document.getElementById('slip'))</script<script>
+<div class="card"><h2>✈️ Aviator</h2>
+<div id="sky"><div id="mult">1.00x</div><div id="plane">✈️</div></div>
+<label>Stake</label><input id="avStake" type="number" value="10">
+<button onclick="avStart()">Start</button><button onclick="avCash()">Cash Out</button>
+<p id="avMsg"></p></div>
 
- <script>setTimeout(()=>{
-let extra=[['🇳🇱 Netherlands','ned.1'],['🇧🇪 Belgium','bel.1'],['🇹🇷 Turkey','tur.1'],['🇺🇸 MLS','usa.1'],['🇦🇷 Argentina','arg.1'],['🇲🇽 Mexico','mex.1'],['🇯🇵 Japan','jpn.1'],['🇦🇺 Australia','aus.1']];extra.unshift(['🏆 World Cup','fifa.world']);
-  wb=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('All Week'));
-if(wb){extra.forEach(L=>{let b=document.createElement('button');b.textContent=L[0];b.onclick=()=>league(L[0],L[1]);wb.parentElement.appendChild(b)});
-let m=document.createElement('button');m.textContent='🌍 More Matches';m.onclick=async()=>{box.innerHTML='<h2>🌍 More Matches</h2><p>Loading...</p>';let c=0;for(let L of extra)c+=await getGames(L[0],L[1],7);searchTeam();if(!c)box.innerHTML='No games'};wb.parentElement.appendChild(m)}
-let p=document.createElement('div');p.style.cssText='background:#fff;color:#000;border-radius:12px;padding:15px;margin:15px 0;text-align:center';
-p.innerHTML='<h2>🥅 Penalty Shootout</h2><p>Pick corner. Win 2.8x stake!</p><input id="penAmt" type="number" value="50" style="width:90px;padding:8px"> <button onclick="pen(0)">⬅️ Left</button> <button onclick="pen(1)">⬆️ Center</button> <button onclick="pen(2)">➡️ Right</button><p id="penMsg"></p>';
-slip.after(p);
-window.pen=n=>{let a=+penAmt.value||0;if(a<=0||a>balance){penMsg.textContent='⚠️ Check stake / balance';return}balance-=a;let k=Math.floor(Math.random()*3);if(k==n){penMsg.textContent='🧤 Saved! Keeper went same way. Lost KES '+a}else{let w=Math.round(a*2.8);balance+=w;penMsg.textContent='⚽ GOAL! Won KES '+w}showB()};
-setInterval(()=>{try{localStorage.setItem('bal',balance)}catch(e){}},1000);
-},800);
-</script>
-  <script src="FD.js"></script> <script>
-let balance=+localStorage.getItem('bal')||1000,picks={},cats={};
-let LEAGUES=[['🏴 Premier League','eng.1'],['⭐ Champions League','uefa.champions'],['🇪🇸 LaLiga','esp.1'],
-['🇮🇹 Serie A','ita.1'],['🇩🇪 Bundesliga','ger.1'],['🇫🇷 France Ligue 1','fra.1'],['🇳🇱 Netherlands','ned.1'],
-['🇵🇹 Portugal','por.1'],['🏴 Scotland','sco.1'],['🏴 Championship','eng.2'],['🇧🇷 Brazil','bra.1'],['🇺🇸 MLS','usa.1']];
-let wb=document.createElement('button');wb.textContent='📅 All Week / Live';wb.onclick=load;btns.appendChild(wb);
+<div class="card"><h2>🎰 Slot</h2>
+<div id="slotBox">🍒 🍋 ⭐</div>
+<label>Stake</label><input id="slotStake" type="number" value="10">
+<button onclick="spin()">Spin</button><p id="slotMsg"></p></div>
 
- LEAGUES.unshift(['🏆 World Cup','fifa.world']); LEAGUES.forEach(L=>{let b=document.createElement('button');b.textContent=L[0];b.onclick=()=>league(L[0],L[1]);btns.appendChild(b)});
-function showB(){bal.textContent=balance;localStorage.setItem('bal',balance)}showB();
-function closeTbl(){tbl.innerHTML=''}
-function closeLine(x){x.parentElement.innerHTML='';x.parentElement.className=''}
-function searchTeam(){let s=q.value.toLowerCase().trim();document.querySelectorAll('.match').forEach(m=>{
-m.style.display=m.textContent.toLowerCase().includes(s)?'':'none'});
-Object.values(cats).forEach(c=>{let any=[...c.d.children].some(m=>m.style.display!='none');
-c.h.style.display=any?'':'none';c.d.style.display=any?'':'none'})}
-function od(n){let h=0;for(let c of n)h+=c.charCodeAt(0);return[(1.4+h%18/10).toFixed(2),(2.8+h%15/10).toFixed(2),(1.6+h*7%22/10).toFixed(2)]}
-function catBox(name){if(cats[name])return cats[name].d;let h=document.createElement('h2');h.textContent='🏆 '+name;
-let d=document.createElement('div');box.appendChild(h);box.appendChild(d);cats[name]={h:h,d:d};return d}
+<div class="card"><h2>💣 Mines</h2>
+<p id="mineMsg">Multiplier 1.00x | Win 0</p>
+<div id="mineGrid"></div>
+<label>Stake</label><input id="mineStake" type="number" value="10">
+<button onclick="mineStart()">Start</button><button onclick="mineCash()">Cash Out</button></div>
+
+<script>
+let balance=+localStorage.getItem('bal')||1000;
+const balEl=document.getElementById('bal'),box=document.getElementById('box');
+function saveBal(){balEl.textContent=balance;localStorage.setItem('bal',balance)}saveBal();
 function fmt(d){return d.toISOString().slice(0,10).replaceAll('-','')}
-let a=new Date(),b=new Date(Date.now()+7*864e5);let r=(x,y)=>x.toISOString().slice(0,10).replaceAll('-','')+'-'+y.toISOString().slice(0,10).replaceAll('-','');
-function pickBtn(d,k,label,odds,name){let x=document.createElement('button');x.textContent=label+' '+odds;
-x.onclick=()=>{if(picks[k]&&picks[k].btn==x){delete picks[k];x.classList.remove('sel')}
-else{if(picks[k])picks[k].btn.classList.remove('sel');picks[k]={name:name,odds:+odds,btn:x};x.classList.add('sel')}upd()};
-d.appendChild(x)}
-function addM(e,name,code){let c=e.competitions[0],home=c.competitors.find(x=>x.homeAway=='home'),away=c.competitors.find(x=>x.homeAway=='away');
-if(!home||!away)return 0;let a=home.team.displayName,b=away.team.displayName,o=od(a+b),d=document.createElement('div');d.className='match';
-let st=e.status.type,sc=st.state!='pre'?' <span class="live">'+home.score+'-'+away.score+' '+st.shortDetail+'</span>':'';
-d.innerHTML='<b>'+a+' vs '+b+'</b>'+sc+'<br><small>📅 '+new Date(e.date).toLocaleString()+'</small><br>';
-pickBtn(d,e.id+'1','1',o[0],a);pickBtn(d,e.id+'1','X',o[1],'Draw '+a+' vs '+b);pickBtn(d,e.id+'1','2',o[2],b);
-d.appendChild(document.createElement('br'));
-[['Over 2.5',1.85],['Under 2.5',1.85]].forEach(m=>pickBtn(d,e.id+'ou',m[0],m[1],a+' vs '+b+' '+m[0]));
-d.appendChild(document.createElement('br'));
-[['BTTS Yes',1.75],['BTTS No',1.95]].forEach(m=>pickBtn(d,e.id+'btts',m[0],m[1],a+' vs '+b+' '+m[0]));
-let lb=document.createElement('button');lb.textContent='👥 Lineup';let ld=document.createElement('div');
-lb.onclick=()=>lineup(e.id,code,ld);d.appendChild(lb);d.appendChild(ld);catBox(name).appendChild(d);return 1}
-async function getGames(name,code,days=7){
+const LEAGUES=[['Premier League','eng.1'],['La Liga','esp.1'],['Bundesliga','ger.1'],['Serie A','ita.1'],['Ligue 1','fra.1'],['Champions League','uefa.champions'],['Europa League','uefa.europa'],['FA Cup','eng.fa'],['Championship','eng.2'],['Eredivisie','ned.1'],['Primeira Liga','por.1'],['MLS','usa.1']];
+function odds(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))%997;return [(1.4+h%180/100).toFixed(2),(2.8+h%140/100).toFixed(2),(1.6+(h*7)%220/100).toFixed(2)]}
+async function getGames(name,code){
 try{
-let u='https://site.api.espn.com/apis/site/v2/sports/soccer/'+code+'/scoreboard';
-let r=await fetch(u+'?dates='+fmt(a)+'-'+fmt(new Date(Date.now()+days*864e5))+'&limit=100',{signal:AbortSignal.timeout(5000)}),j=await r.json();
-let c=0;(j.events||[]).forEach(e=>c+=addM(e,name,code));return c;
-}catch(e){return 0}
+let a=new Date(),u='https://site.api.espn.com/apis/site/v2/sports/soccer/'+code+'/scoreboard';
+let r=await fetch(u+'?dates='+fmt(a)+'-'+fmt(new Date(Date.now()+7*864e5))+'&limit=100',{signal:AbortSignal.timeout(6000)});
+let j=await r.json(),html='';
+(j.events||[]).forEach(e=>{
+let c=e.competitions[0],h=c.competitors.find(x=>x.homeAway=='home'),aw=c.competitors.find(x=>x.homeAway=='away');
+if(!h||!aw)return;
+let o=odds(h.team.displayName+aw.team.displayName),t=new Date(e.date).toLocaleString();
+html+='<div class="match"><b>'+h.team.displayName+' vs '+aw.team.displayName+'</b><br>'+t+'<br>Score: '+h.score+' - '+aw.score+'<div class="odds"><button onclick="bet(\''+h.team.displayName.replaceAll("'","")+'\','+o[0]+')">1<br>'+o[0]+'</button><button onclick="bet(\'Draw\','+o[1]+')">X<br>'+o[1]+'</button><button onclick="bet(\''+aw.team.displayName.replaceAll("'","")+'\','+o[2]+')">2<br>'+o[2]+'</button></div></div>';
+});
+return html?'<div class="card"><h2>'+name+'</h2>'+html+'</div>':'';
+}catch(e){return ''}
 }
+async function load(){
+box.innerHTML='Loading...';
+let parts=await Promise.all(LEAGUES.map(L=>getGames(L[0],L[1])));
+box.innerHTML=parts.join('')||'No matches found. Try again later.';
 }
-async function lineup(id,code,el){el.className='lineup';let x='<button class="x" onclick="closeLine(this)">❌ X</button
-el.innerHTML=x+'Loading lineup...';
-try{let r=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+code+'/summary?event='+id),j=await r.json();
-let out='';(j.rosters||[]).forEach(t=>{out+='<b>'+t.team.displayName+'</b><br>';
-(t.roster||[]).filter(p=>p.starter).forEach(p=>out+=(p.position?p.position.name:'')+' - '+p.athlete.displayName+'<br>')});
-el.innerHTML=x+(out||'Lineup not out yet. Check 1 hour before game.')}catch(e){el.innerHTML=x+'Lineup not available'}}
-async function load(){box.innerHTML='<h2>📅 All Games This Week</h2><p id="ld">Loading Premier first...</p>';tbl.innerHTML='';cats={};let c=0;
-c=(await Promise.all(LEAGUES.map(L=>getGames(L[0],L[1],7)))).reduce((s,n)=>s+n,0);
-let l=document.getElementById('ld');if(l)l.remove();searchTeam();if(!c)box.innerHTML='No games this week'}
-function st(a,n){let x=a.find(s=>s.name==n);return x?x.displayValue:0}
-async function league(name,code){box.innerHTML='Loading '+name+'...';tbl.innerHTML='Loading table...';cats={};
-let c=await getGames(name,code,14);searchTeam();if(!c)box.innerHTML='No games';
-try{let r=await fetch('https://site.api.espn.com/apis/v2/sports/soccer/'+code+'/standings'),j=await r.json();
-let en=j.children[0].standings.entries;
-let h='<h3>📊 Full Table <button class="x" onclick="closeTbl()">❌ X</button></h3><table><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>';
-en.forEach((t,i)=>{let a=t.stats;h+='<tr><td>'+(i+1)+'</td><td>'+t.team.displayName+'</td><td>'+st(a,'gamesPlayed')+'</td><td>'+st(a,'wins')+'</td><td>'+st(a,'ties')+'</td><td>'+st(a,'losses')+'</td><td>'+st(a,'pointsFor')+'</td><td>'+st(a,'pointsAgainst')+'</td><td>'+st(a,'pointDifferential')+'</td><td><b>'+st(a,'points')+'</b></td></tr>'});
-tbl.innerHTML=h+'</table>'}catch(e){tbl.textContent='Table error'}}
+function filterMatches(){let q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('.match').forEach(m=>m.style.display=m.textContent.toLowerCase().includes(q)?'':'none')}
+function bet(team,odd){let s=+prompt('Stake pts for '+team+' @ '+odd,10);if(!s||s>balance)return alert('Invalid stake / low balance');balance-=s;saveBal();alert('Bet placed: '+team+' stake '+s+' possible win '+Math.floor(s*odd))}
+function poster(){let c=document.createElement('canvas');c.width=800;c.height=1000;let x=c.getContext('2d');x.fillStyle='#062b18';x.fillRect(0,0,800,1000);x.fillStyle='#fff';x.textAlign='center';x.font='bold 64px Arial';x.fillText('BISMAROO',400,250);x.fillText('BETTING',400,340);x.font='36px Arial';x.fillText('Live scores • Odds • Free games',400,470);x.fillText('Aviator • Slot • Mines',400,560);let a=document.createElement('a');a.download='bismaroo-poster.png';a.href=c.toDataURL();a.click()}
+
+let avTimer,avMult=1,avStake=0,avPlaying=false;
+function avStart(){if(avPlaying)return;avStake=+document.getElementById('avStake').value;if(!avStake||avStake>balance)return alert('Invalid stake');balance-=avStake;saveBal();avPlaying=true;avMult=1;let crash=1+Math.random()*Math.random()*8;
+avTimer=setInterval(()=>{avMult+=0.02+avMult*0.01;document.getElementById('mult').textContent=avMult.toFixed(2)+'x';let p=document.getElementById('plane');p.style.left=Math.min(80,10+avMult*12)+'%';p.style.bottom=Math.min(120,10+avMult*18)+'px';
+if(avMult>=crash){clearInterval(avTimer);avPlaying=false;document.getElementById('avMsg').textContent='Crashed at '+crash.toFixed(2)+'x'}},100)}
+function avCash(){if(!avPlaying)return;clearInterval(avTimer);avPlaying=false;let win=Math.floor(avStake*avMult);balance+=win;saveBal();document.getElementById('avMsg').textContent='Cashed out '+win+' pts at '+avMult.toFixed(2)+'x'}
+
+function spin(){let s=+document.getElementById('slotStake').value;if(!s||s>balance)return alert('Invalid stake');balance-=s;let sym=['🍒','🍋','⭐','🔔','💎','7️⃣'];let r=[0,0,0].map(()=>sym[Math.floor(Math.random()*sym.length)]);document.getElementById('slotBox').textContent=r.join(' ');
+let win=r[0]==r[1]&&r[1]==r[2]?s*10:(r[0]==r[1]||r[1]==r[2]||r[0]==r[2]?s*2:0);balance+=win;saveBal();document.getElementById('slotMsg').textContent=win?'You won '+win+' pts':'Try again'}
+
+let mines=new Set(),minePlaying=false,mineStake=0,mineCount=0;
+function drawMines(){let g=document.getElementById('mineGrid');g.innerHTML='';for(let i=0;i<25;i++){let b=document.createElement('button');b.textContent='⬛';b.onclick=()=>mineClick(i,b);g.appendChild(b)}}drawMines();
+function mineStart(){mineStake=+document.getElementById('mineStake').value;if(!mineStake||mineStake>balance)return alert('Invalid stake');balance-=mineStake;saveBal();mines.clear();while(mines.size<3)mines.add(Math.floor(Math.random()*25));minePlaying=true;mineCount=0;drawMines();document.getElementById('mineMsg').textContent='Multiplier 1.00x | Win 0'}
+function mineClick(i,b){if(!minePlaying||b.disabled)return;b.disabled=true;if(mines.has(i)){b.textContent='💣';minePlaying=false;document.getElementById('mineMsg').textContent='Boom! Game over'}else{b.textContent='💎';mineCount++;let m=Math.pow(1.25,mineCount);document.getElementById('mineMsg').textContent='Multiplier '+m.toFixed(2)+'x | Win '+Math.floor(mineStake*m)}}
+function mineCash(){if(!minePlaying||!mineCount)return;let win=Math.floor(mineStake*Math.pow(1.25,mineCount));balance+=win;saveBal();minePlaying=false;document.getElementById('mineMsg').textContent='Cashed out '+win+' pts'}
 load();
-function tO(){let a=Object.values(picks);return a.length?a.reduce((x,p)=>x*p.odds,1):0}
-function upd(){let a=Object.values(picks);pick.innerHTML=a.length?a.map(p=>p.name+' @ '+p.odds).join('<br>'):'No selection';
-total.textContent=tO().toFixed(2);win.textContent=(stake.value*tO()).toFixed(2)}stake.oninput=upd;
-function place(){let s=+stake.value,t=tO();if(!t||s>balance||s<=0){msg.textContent='Select game/stake';return}balance-=s;
-let txt=Object.values(picks).map(p=>p.name+' @ '+p.odds).join(', '),res='';
-if(Math.random()<1/t){let w5.round(s*t);balance+=w;res='✅ Won '+w}else res='❌ Lost '+s;
-msgretuxtContentent=rshfwindow.saveBet)saveBet(txt,t,s,res)}
-</script><script src="Games.js?v=23"></script><script src="FD.js?v=24"></script></body></html>
+</script>
+</body>
+</html>
