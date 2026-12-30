@@ -385,4 +385,56 @@ alert('✅ Bet placed! Angalia My Bets');
 slip=[];drawSlip();
 mb.scrollIntoView({behavior:'smooth'});
 }
+let FULL={};
+FULL['Bundesliga']=[];
+FULL['Bundesliga'].push('Leverkusen|14|10|1|3|36|20|+16|31');
+FULL['Bundesliga'].push('Freiburg|14|9|3|2|30|15|+15|30');
+FULL['Bundesliga'].push('Dortmund|14|9|3|2|23|13|+10|30');
+FULL['Bundesliga'].push('Bayern Munich|14|8|5|1|34|13|+21|29');
+FULL['Bundesliga'].push('RB Leipzig|14|8|1|5|38|23|+15|25');
+FULL['Bundesliga'].push('Stuttgart|14|7|2|5|27|21|+6|23');
+FULL['Bundesliga'].push('Elversberg|14|6|4|4|24|20|+4|22');
+FULL['Bundesliga'].push('Hoffenheim|14|6|3|5|25|24|+1|21');
+FULL['Bundesliga'].push('Frankfurt|14|5|5|4|26|25|+1|20');
+FULL['Bundesliga'].push('Augsburg|14|5|4|5|20|23|-3|19');
+FULL['Bundesliga'].push('Werder Bremen|14|5|3|6|21|26|-5|18');
+FULL['Bundesliga'].push('Mainz 05|14|4|5|5|19|22|-3|17');
+FULL['Bundesliga'].push('FC Koln|14|4|4|6|20|26|-6|16');
+FULL['Bundesliga'].push('Hamburger SV|14|3|6|5|16|22|-6|15');
+FULL['Bundesliga'].push('Paderborn|14|3|5|6|17|25|-8|14');
+FULL['Bundesliga'].push('Schalke 04|14|3|4|7|15|24|-9|13');
+FULL['Bundesliga'].push('Union Berlin|14|2|5|7|13|24|-11|11');
+FULL['Bundesliga'].push('Monchengladbach|14|1|3|10|12|29|-17|6');
+function closeTable(){
+document.getElementById('tbl').innerHTML='';
+document.querySelectorAll('.match,.head[data-l]')
+.forEach(m=>m.style.display='');
+}
+function cat(el){let q=el.dataset.q;
+document.querySelectorAll('.match,.head[data-l]')
+.forEach(m=>m.style.display=!q||m.dataset.l==q?'':'none');
+let t=document.getElementById('tbl');
+let head="<div class='card'><h2>📊 "+q+" Table "+
+"<button class='orange' onclick='closeTable()'>❌</button></h2>";
+if(FULL[q]){
+let h=head+"<div style='overflow-x:auto'>";
+h+="<table style='width:100%;font-size:13px'>";
+h+='<tr><th>#</th><th>Team</th><th>P</th><th>W</th>';
+h+='<th>D</th><th>L</th><th>GF</th><th>GA</th>';
+h+='<th>GD</th><th>Pts</th></tr>';
+FULL[q].forEach(function(r,i){
+let a=r.split('|');
+h+='<tr><td>'+(i+1)+'</td><td>'+a[0]+'</td>';
+for(let j=1;j<9;j++)h+='<td>'+a[j]+'</td>';
+h+='</tr>';
+});
+t.innerHTML=h+'</table></div></div>';
+}else if(TABLES[q]&&TABLES[q].length){
+t.innerHTML=head+TABLES[q].map((x,i)=>
+(i+1)+'. '+x+' pts').join('<br>')+'</div>';
+}else if(q){
+t.innerHTML=head+q+' table na games zinakuja soon</div>';
+}else{t.innerHTML=''}
+window.scrollTo({top:0,behavior:'smooth'});
+}
 </script></body></html>
