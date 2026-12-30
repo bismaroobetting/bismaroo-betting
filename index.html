@@ -127,5 +127,95 @@ M.push(['Serie A','Como','Lecce','Jan 3 5:00 PM']);
 M.push(['Serie A','Udinese','Atalanta','Jan 3 5:00 PM']);
 M.push(['Serie A','Parma','Napoli','Jan 3 8:00 PM']);
 M.push(['Serie A','Bologna','Juventus','Jan 3 10:45 PM']);
-//PART2
+function btn(label,team,odd,cls){
+return "<button class='"+cls+"' onclick='bet(this)' "+
+"data-team='"+team+"' data-odd='"+odd+"'>"+
+label+" "+odd+"</button>";
+}
+let last='',html='';
+M.forEach(x=>{
+let o=odds(x[1]+x[2]+x[3]);
+if(x[0]!=last){
+html+="<div class='head' data-l='"+x[0]+"'>🏆 "+x[0]+"</div>";
+last=x[0]}
+html+="<div class='match' data-l='"+x[0]+"'>";
+html+="<b>"+x[1]+" vs "+x[2]+"</b>";
+html+="<div class='time'>📅 "+x[0]+" - "+x[3]+"</div>";
+html+="<div class='odds'>";
+html+=btn('1',x[1],o[0],'');
+html+=btn('X','Draw '+x[1],o[1],'');
+html+=btn('2',x[2],o[2],'')+'<br>';
+html+=btn('Over 2.5','Over 2.5 '+x[1],'1.85','orange');
+html+=btn('Under 2.5','Under 2.5 '+x[1],'1.85','')+'<br>';
+html+=btn('BTTS Yes','BTTS Yes '+x[1],'1.75','');
+html+=btn('BTTS No','BTTS No '+x[1],'1.95','');
+html+="<button onclick='lineup()'>👥 Lineup</button>";
+html+='</div></div>';
+});
+box.innerHTML=html;
+function lineup(){alert('Lineup itatoka 1 hour before kickoff')}
+let TABLES={'Premier League':[],'La Liga':[],'Serie A':[]};
+TABLES['Premier League'].push('Arsenal 38','Man City 35','Brighton 34');
+TABLES['Premier League'].push('Leeds 30','Liverpool 30','Aston Villa 28');
+TABLES['Premier League'].push('Brentford 26','Chelsea 26','Newcastle 25');
+TABLES['Premier League'].push('Hull City 25','Tottenham 24','Bournemouth 23');
+TABLES['Premier League'].push('Everton 19','Nottingham Forest 18');
+TABLES['Premier League'].push('Sunderland 17','Coventry 16','Man United 14');
+TABLES['Premier League'].push('Fulham 13','Crystal Palace 13','Ipswich 13');
+TABLES['La Liga'].push('Barcelona 51','Real Madrid 43');
+TABLES['La Liga'].push('Atletico Madrid 38','Real Betis 31','Sevilla 29');
+TABLES['La Liga'].push('Athletic Bilbao 27','Villarreal 27');
+TABLES['La Liga'].push('Real Sociedad 25','Alaves 24','Espanyol 21');
+TABLES['La Liga'].push('Rayo Vallecano 21','Racing Santander 21');
+TABLES['La Liga'].push('Deportivo La Coruna 19','Osasuna 19');
+TABLES['La Liga'].push('Valencia 17','Getafe 16','Celta Vigo 14');
+TABLES['La Liga'].push('Levante 13','Elche 12','Malaga 5');
+TABLES['Serie A'].push('Lazio 42','Inter 37','AC Milan 35');
+TABLES['Serie A'].push('Roma 33','Como 33','Juventus 27');
+TABLES['Serie A'].push('Frosinone 25','Bologna 23');
+TABLES['Serie A'].push('Atalanta 22','Napoli 21');
+function cat(el){let q=el.dataset.q;
+document.querySelectorAll('.match,.head[data-l]')
+.forEach(m=>m.style.display=!q||m.dataset.l==q?'':'none');
+let a=TABLES[q],t=document.getElementById('tbl');
+if(a&&a.length){
+t.innerHTML="<div class='card'><h2>📊 "+q+" Table</h2>"+
+a.map((x,i)=>(i+1)+'. '+x+' pts').join('<br>')+'</div>';
+}else if(q){
+t.innerHTML="<div class='card'>📊 "+q+
+" table na games zinakuja soon</div>";
+}else{t.innerHTML=''}
+window.scrollTo({top:0,behavior:'smooth'});
+}
+function filterMatches(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.match').forEach(m=>
+m.style.display=m.textContent.toLowerCase().includes(q)?'':'none')}
+function bet(el){let team=el.dataset.team,odd=+el.dataset.odd;
+if(slip.find(x=>x[0]==team))return alert('Iko kwa slip tayari');
+slip.push([team,odd]);drawSlip();
+document.getElementById('slip').scrollIntoView({behavior:'smooth'})}
+function drawSlip(){
+let o=slip.reduce((a,x)=>a*x[1],1);
+let s=+document.getElementById('slipStake').value||0;
+document.querySelector('#slip h2').textContent=
+'🧾 Bet Slip ('+slip.length+')';
+let list=document.getElementById('slipList');
+if(slip.length){
+list.innerHTML=slip.map((x,i)=>x[0]+' @ '+x[1]+
+" <button onclick='removeSlip("+i+")'>❌</button>").join('<br>');
+}else{list.textContent='Finya odds kuongeza game'}
+document.getElementById('slipOdds').innerHTML=slip.length?
+'Total Odds: <b>'+o.toFixed(2)+'</b><br>Possible Win: <b>'+
+Math.floor(s*o)+' pts</b>':''}
+function removeSlip(i){slip.splice(i,1);drawSlip()}
+function placeSlip(){
+let s=+document.getElementById('slipStake').value;
+if(!slip.length)return alert('Slip iko tupu');
+if(!s||s>balance)return alert('Invalid stake / low balance');
+let o=slip.reduce((a,x)=>a*x[1],1);balance-=s;saveBal();
+alert('✅ Bet placed! Total Odds '+o.toFixed(2)+
+' Stake '+s+' Possible Win '+Math.floor(s*o)+' pts');
+slip=[];drawSlip()}
+//PART3
 </script></body></html>
