@@ -93,9 +93,10 @@ lb.onclick=()=>lineup(e.id,code,ld);d.appendChild(lb);d.appendChild(ld);catBox(n
 async function getGames(name,code,days=7){
 try{
 let u='https://site.api.espn.com/apis/site/v2/sports/soccer/'+code+'/scoreboard';
-let r=await fetch(u+'?dates='+fmt(a)+'-'+fmt(new Date(Date.now()+days*864e5))+'&limit=100'),j=await r.json();
+let r=await fetch(u+'?dates='+fmt(a)+'-'+fmt(new Date(Date.now()+days*864e5))+'&limit=100',{signal:AbortSignal.timeout(5000)}),j=await r.json();
 let c=0;(j.events||[]).forEach(e=>c+=addM(e,name,code));return c;
 }catch(e){return 0}
+}
 }
 async function lineup(id,code,el){el.className='lineup';let x='<button class="x" onclick="closeLine(this)">❌ X</button
 el.innerHTML=x+'Loading lineup...';
@@ -121,5 +122,5 @@ total.textContent=tO().toFixed(2);win.textContent=(stake.value*tO()).toFixed(2)}
 function place(){let s=+stake.value,t=tO();if(!t||s>balance||s<=0){msg.textContent='Select game/stake';return}balance-=s;
 let txt=Object.values(picks).map(p=>p.name+' @ '+p.odds).join(', '),res='';
 if(Math.random()<1/t){let w5.round(s*t);balance+=w;res='✅ Won '+w}else res='❌ Lost '+s;
-msgretuxtContentent=rshowdfwdfwindow.saveBet)saveBet(txt,t,s,res)}
+msgretuxtContentent=rshfwindow.saveBet)saveBet(txt,t,s,res)}
 </script><script src="Games.js?v=23"></script><script src="FD.js?v=24"></script></body></html>
