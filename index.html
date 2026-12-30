@@ -3,26 +3,35 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bismaroo Betting</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#04240f;color:#fff;padding:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#04240f;color:#fff;padding:14px}
 h1{text-align:center;color:#00e676;font-size:30px}
-button{background:#00c853;color:#fff;border:0;border-radius:8px;padding:11px 14px;font-weight:bold;margin:4px;font-size:15px}
+button{background:#00c853;color:#fff;border:0;border-radius:8px;
+padding:11px 14px;font-weight:bold;margin:4px;font-size:15px}
 input{width:100%;padding:14px;border-radius:8px;border:0;margin:8px 0;font-size:16px}
-.head{background:#00c853;border-radius:8px;padding:13px;font-size:21px;font-weight:bold;margin:16px 0 10px}
+.head{background:#00c853;border-radius:8px;padding:13px;
+font-size:21px;font-weight:bold;margin:16px 0 10px}
 .card{background:#0a3d22;border-radius:14px;padding:14px;margin:14px 0;line-height:1.7}
 .match{background:#0d3b1e;border-radius:12px;padding:14px;margin:12px 0}
-.time{color:#d7ffe2;margin:5px 0 8px}.odds button{min-width:82px}.orange{background:#ff9800}
-#sky{height:180px;border-radius:12px;background:linear-gradient(#8fd8f2,#e8fbff);position:relative;overflow:hidden}
+.time{color:#d7ffe2;margin:5px 0 8px}
+.odds button{min-width:82px}.orange{background:#ff9800}
+#sky{height:180px;border-radius:12px;position:relative;overflow:hidden;
+background:linear-gradient(#8fd8f2,#e8fbff)}
 #mult{text-align:center;font-size:34px;font-weight:bold;padding-top:8px;color:#063}
 #plane{position:absolute;left:10px;bottom:10px;font-size:52px}
-#slotBox{font-size:42px;text-align:center;background:#000;border:3px solid gold;border-radius:14px;padding:18px}
+#slotBox{font-size:42px;text-align:center;background:#000;
+border:3px solid gold;border-radius:14px;padding:18px}
 #mineGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-#mineGrid button{height:48px;background:#145c33;font-size:20px}a{text-decoration:none}
+#mineGrid button{height:48px;background:#145c33;font-size:20px}
+a{text-decoration:none}
 </style></head><body>
 <h1>⚽ Bismaroo Betting</h1>
 <div>Balance: <b id="bal">1000</b> pts</div><br>
-<a href="https://wa.me/?text=Join%20Bismaroo%20Betting" target="_blank"><button>📲 Share WhatsApp</button></a>
+<a href="https://wa.me/?text=Join%20Bismaroo%20Betting" target="_blank">
+<button>📲 Share WhatsApp</button></a>
 <button onclick="poster()">🖼️ Download Poster</button>
-<input id="search" placeholder="🔍 Search team e.g. Arsenal, Chelsea" oninput="filterMatches()">
+<input id="search" placeholder="🔍 Search team e.g. Arsenal"
+oninput="filterMatches()">
 <div>
 <button onclick="cat(this)" data-q="">📅 All Week / Live</button>
 <button onclick="cat(this)" data-q="Premier League">🏴 Premier League</button>
@@ -39,27 +48,37 @@ input{width:100%;padding:14px;border-radius:8px;border:0;margin:8px 0;font-size:
 <button onclick="cat(this)" data-q="MLS">🇺🇸 MLS</button>
 </div>
 <div id="tbl"></div>
-<div id="slip" class="card"><h2>🧾 Bet Slip (0)</h2><div id="slipList">Finya odds kuongeza game</div><p id="slipOdds"></p>
+<div id="slip" class="card"><h2>🧾 Bet Slip (0)</h2>
+<div id="slipList">Finya odds kuongeza game</div><p id="slipOdds"></p>
 <input id="slipStake" type="number" value="10" oninput="drawSlip()">
 <button onclick="placeSlip()">✅ Place Bet</button>
 <button class="orange" onclick="slip=[];drawSlip()">🗑 Clear</button></div>
 <div class="head">📅 All Games This Week</div>
 <div id="box">Loading games...</div>
-<div class="card"><h2>✈️ Aviator</h2><div id="sky"><div id="mult">1.00x</div><div id="plane">✈️</div></div>
+<div class="card"><h2>✈️ Aviator</h2>
+<div id="sky"><div id="mult">1.00x</div><div id="plane">✈️</div></div>
 <label>Stake</label><input id="avStake" type="number" value="10">
-<button onclick="avStart()">Start</button><button onclick="avCash()">Cash Out</button><p id="avMsg"></p></div>
+<button onclick="avStart()">Start</button>
+<button onclick="avCash()">Cash Out</button><p id="avMsg"></p></div>
 <div class="card"><h2>🎰 Slot</h2><div id="slotBox">🍒 🍋 ⭐</div>
 <label>Stake</label><input id="slotStake" type="number" value="10">
 <button onclick="spin()">Spin</button><p id="slotMsg"></p></div>
-<div class="card"><h2>💣 Mines</h2><p id="mineMsg">Multiplier 1.00x | Win 0</p><div id="mineGrid"></div>
+<div class="card"><h2>💣 Mines</h2>
+<p id="mineMsg">Multiplier 1.00x | Win 0</p><div id="mineGrid"></div>
 <label>Stake</label><input id="mineStake" type="number" value="10">
-<button onclick="mineStart()">Start</button><button onclick="mineCash()">Cash Out</button></div>
+<button onclick="mineStart()">Start</button>
+<button onclick="mineCash()">Cash Out</button></div>
 <script>
 let balance=+localStorage.getItem('bal')||1000,slip=[];
-const balEl=document.getElementById('bal'),box=document.getElementById('box');
-function saveBal(){balEl.textContent=balance;localStorage.setItem('bal',balance)}saveBal();
-function odds(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))%997;
-return [(1.4+h%180/100).toFixed(2),(2.8+h%140/100).toFixed(2),(1.6+(h*7)%220/100).toFixed(2)]}
+const balEl=document.getElementById('bal');
+const box=document.getElementById('box');
+function saveBal(){balEl.textContent=balance;
+localStorage.setItem('bal',balance)}saveBal();
+function odds(s){let h=0;
+for(let c of s)h=(h*31+c.charCodeAt(0))%997;
+return [(1.4+h%180/100).toFixed(2),
+(2.8+h%140/100).toFixed(2),
+(1.6+(h*7)%220/100).toFixed(2)]}
 let M=[];
 M.push(['Premier League','Coventry City','Brentford','Today 10:30 PM']);
 M.push(['Premier League','Crystal Palace','Bournemouth','Today 10:30 PM']);
@@ -109,55 +128,22 @@ M.push(['Serie A','Udinese','Atalanta','Jan 3 5:00 PM']);
 M.push(['Serie A','Parma','Napoli','Jan 3 8:00 PM']);
 M.push(['Serie A','Bologna','Juventus','Jan 3 10:45 PM']);
 function btn(label,team,odd,cls){
-return "<button class='"+cls+"' onclick='bet(this)' data-team='"+team+"' data-odd='"+odd+"'>"+label+" "+odd+"</button>";
+return "<button class='"+cls+"' onclick='bet(this)' "+
+"data-team='"+team+"' data-odd='"+odd+"'>"+
+label+" "+odd+"</button>";
 }
 let last='',html='';
 M.forEach(x=>{
 let o=odds(x[1]+x[2]+x[3]);
-if(x[0]!=last){html+="<div class='head' data-l='"+x[0]+"'>🏆 "+x[0]+"</div>";last=x[0]}
-html+="<div class='match' data-l='"+x[0]+"'><b>"+x[1]+" vs "+x[2]+"</b>";
-html+="<div class='time'>📅 "+x[0]+" - "+x[3]+"</div><div class='odds'>";
+if(x[0]!=last){
+html+="<div class='head' data-l='"+x[0]+"'>🏆 "+x[0]+"</div>";
+last=x[0]}
+html+="<div class='match' data-l='"+x[0]+"'>";
+html+="<b>"+x[1]+" vs "+x[2]+"</b>";
+html+="<div class='time'>📅 "+x[0]+" - "+x[3]+"</div>";
+html+="<div class='odds'>";
 html+=btn('1',x[1],o[0],'');
 html+=btn('X','Draw '+x[1],o[1],'');
 html+=btn('2',x[2],o[2],'')+'<br>';
 html+=btn('Over 2.5','Over 2.5 '+x[1],'1.85','orange');
-html+=btn('Under 2.5','Under 2.5 '+x[1],'1.85','')+'<br>';
-html+=btn('BTTS Yes','BTTS Yes '+x[1],'1.75','');
-html+=btn('BTTS No','BTTS No '+x[1],'1.95','');
-html+="<button onclick='lineup()'>👥 Lineup</button>";
-html+='</div></div>';
-});
-box.innerHTML=html;
-function lineup(){alert('Lineup itatoka 1 hour before kickoff')}
-let TABLES={};
-TABLES['Premier League']=['Arsenal 38','Man City 35','Brighton 34','Leeds 30','Liverpool 30','Aston Villa 28','Brentford 26','Chelsea 26','Newcastle 25','Hull City 25','Tottenham 24','Bournemouth 23','Everton 19','Nottingham Forest 18','Sunderland 17','Coventry 16','Man United 14','Fulham 13','Crystal Palace 13','Ipswich 13'];
-TABLES['La Liga']=['Barcelona 51','Real Madrid 43','Atletico Madrid 38','Real Betis 31','Sevilla 29','Athletic Bilbao 27','Villarreal 27','Real Sociedad 25','Alaves 24','Espanyol 21','Rayo Vallecano 21','Racing Santander 21','Deportivo La Coruna 19','Osasuna 19','Valencia 17','Getafe 16','Celta Vigo 14','Levante 13','Elche 12','Malaga 5'];
-TABLES['Serie A']=['Lazio 42','Inter 37','AC Milan 35','Roma 33','Como 33','Juventus 27','Frosinone 25','Bologna 23','Atalanta 22','Napoli 21'];
-function cat(el){let q=el.dataset.q;
-document.querySelectorAll('.match,.head[data-l]').forEach(m=>m.style.display=!q||m.dataset.l==q?'':'none');
-let a=TABLES[q];
-document.getElementById('tbl').innerHTML=a?"<div class='card'><h2>📊 "+q+" Table</h2>"+a.map((x,i)=>(i+1)+'. '+x+' pts').join('<br>')+'</div>':(q?"<div class='card'>📊 "+q+" table na games zinakuja soon</div>":'');
-window.scrollTo({top:0,behavior:'smooth'});
-}
-function filterMatches(){let q=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.match').forEach(m=>m.style.display=m.textContent.toLowerCase().includes(q)?'':'none')}
-function bet(el){let team=el.dataset.team,odd=+el.dataset.odd;
-if(slip.find(x=>x[0]==team))return alert('Iko kwa slip tayari');
-slip.push([team,odd]);drawSlip();
-document.getElementById('slip').scrollIntoView({behavior:'smooth'})}
-function drawSlip(){let o=slip.reduce((a,x)=>a*x[1],1),s=+document.getElementById('slipStake').value||0;
-document.querySelector('#slip h2').textContent='🧾 Bet Slip ('+slip.length+')';
-document.getElementById('slipList').innerHTML=slip.length?slip.map((x,i)=>x[0]+' @ '+x[1]+" <button onclick='removeSlip("+i+")'>❌</button>").join('<br>'):'Finya odds kuongeza game';
-document.getElementById('slipOdds').innerHTML=slip.length?'Total Odds: <b>'+o.toFixed(2)+'</b><br>Possible Win: <b>'+Math.floor(s*o)+' pts</b>':''}
-function removeSlip(i){slip.splice(i,1);drawSlip()}
-function placeSlip(){let s=+document.getElementById('slipStake').value;
-if(!slip.length)return alert('Slip iko tupu');
-if(!s||s>balance)return alert('Invalid stake / low balance');
-let o=slip.reduce((a,x)=>a*x[1],1);balance-=s;saveBal();
-alert('✅ Bet placed! Total Odds '+o.toFixed(2)+' Stake '+s+' Possible Win '+Math.floor(s*o)+' pts');
-slip=[];drawSlip()}
-function poster(){let c=document.createElement('canvas');c.width=800;c.height=1000;let x=c.getContext('2d');
-x.fillStyle='#04240f';x.fillRect(0,0,800,1000);x.fillStyle='#00e676';x.textAlign='center';
-x.font='bold 64px Arial';x.fillText('BISMAROO',400,250);x.fillText('BETTING',400,340);
-x.fillStyle='#fff';x.font='36px Arial';x.fillText('All Games This Week',400,470);
-let a=document.createElement('a');a.download='bismaroo-poster.png';a
+html+=btn('Under 2.5','Under 2.5 '+x[1],'1.85','')+'
