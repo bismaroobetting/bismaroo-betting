@@ -51,7 +51,7 @@ a{color:#fff}
 <script>
 let balance=+localStorage.getItem('bal')||1000;
 const balEl=document.getElementById('bal'),box=document.getElementById('box');
-function saveBal(){balEl.textContent=balance;localStorage.setItem('bal',balance)}saveBal();
+let r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(u+'?dates='+fmt(a)+'-'+fmt(new Date(Date.now()+14*864e5))+'&limit=100'),{signal:AbortSignal.timeout(10000)});
 function fmt(d){return d.toISOString().slice(0,10).replaceAll('-','')}
 const LEAGUES=[['Premier League','eng.1'],['La Liga','esp.1'],['Bundesliga','ger.1'],['Serie A','ita.1'],['Ligue 1','fra.1'],['Champions League','uefa.champions'],['Europa League','uefa.europa'],['FA Cup','eng.fa'],['Championship','eng.2'],['Eredivisie','ned.1'],['Primeira Liga','por.1'],['MLS','usa.1']];
 function odds(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))%997;return [(1.4+h%180/100).toFixed(2),(2.8+h%140/100).toFixed(2),(1.6+(h*7)%220/100).toFixed(2)]}
