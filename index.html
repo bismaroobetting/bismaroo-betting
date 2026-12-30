@@ -313,4 +313,48 @@ let win=Math.floor(mineStake*Math.pow(1.25,mineCount));
 balance+=win;saveBal();minePlaying=false;
 document.getElementById('mineMsg').textContent=
 'Cashed out '+win+' pts'}
+let myBets=JSON.parse(localStorage.getItem('myBets')||'[]');
+let backBtn=document.createElement('button');
+backBtn.textContent='⬅️ Back';
+backBtn.style.position='fixed';
+backBtn.style.top='10px';backBtn.style.left='10px';
+backBtn.style.zIndex='99';
+backBtn.onclick=function(){history.back()};
+document.body.appendChild(backBtn);
+let mb=document.createElement('div');
+mb.className='card';mb.id='myBets';
+document.getElementById('slip').after(mb);
+function drawMyBets(){
+let h='<h2>📋 My Bets ('+myBets.length+')</h2>';
+if(!myBets.length)h+='Hakuna bet bado';
+myBets.slice().reverse().forEach(function(b){
+h+='<div class=match><b>'+b.teams+'</b><br>';
+h+='Odds: '+b.odds+' | Stake: '+b.stake+' pts<br>';
+h+='Possible Win: '+b.win+' pts<br>';
+h+='📅 '+b.date+' | ⏳ Pending</div>';
+});
+h+="<button onclick='clearBets()'>🗑 Clear My Bets</button>";
+mb.innerHTML=h;
+}
+function clearBets(){myBets=[];
+localStorage.setItem('myBets','[]');drawMyBets()}
+drawMyBets();
+function placeSlip(){
+let s=+document.getElementById('slipStake').value;
+if(!slip.length)return alert('Slip iko tupu');
+if(!s||s>balance)return alert('Invalid stake / low balance');
+let o=slip.reduce((a,x)=>a*x[1],1);
+balance-=s;saveBal();
+myBets.push({
+teams:slip.map(x=>x[0]+' @ '+x[1]).join(', '),
+odds:o.toFixed(2),stake:s,
+win:Math.floor(s*o),
+date:new Date().toLocaleString()
+});
+localStorage.setItem('myBets',JSON.stringify(myBets));
+drawMyBets();
+alert('✅ Bet placed! Angalia My Bets');
+slip=[];drawSlip();
+mb.scrollIntoView({behavior:'smooth'});
+}
 </script></body></html>
