@@ -711,3 +711,15 @@ m.style.display=(t=='all'||(t=='live'&&live)||(t=='upcoming'&&!live))?'block':'n
 });
 }
 </script>
+<script>
+function filterGames(t){
+document.querySelectorAll('div').forEach(m=>{
+let txt=m.innerText||'';
+if(txt.includes(' vs ') && txt.length<250){
+let live=txt.toUpperCase().includes('LIVE');
+m.style.display=(t=='all'||(t=='live'&&live)||(t=='upcoming'&&!live))?'block':'none';
+}
+});
+window.scrollTo(0,900);
+}
+</script>
