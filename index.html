@@ -1058,3 +1058,20 @@ my.scrollIntoView({behavior:'smooth'});
 };
 },1400);
 </script>
+<script>
+setTimeout(()=>{
+let hideNoBets=()=>{
+let my=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&e.innerText&&e.innerText.includes('My Bets ('));
+let count=my?parseInt((my.innerText.match(/\d+/)||[0])[0]):0;
+let walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let node;
+while(node=walker.nextNode()){
+if(node.nodeValue.includes('No bets yet')){
+node.nodeValue=count>0?'':'No bets yet';
+}
+}
+};
+hideNoBets();
+setInterval(hideNoBets,1000);
+},1500);
+</script>
