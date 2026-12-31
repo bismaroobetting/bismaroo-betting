@@ -696,3 +696,18 @@ m.style.display=(t=='all'||(t=='live'&&live)||(t=='upcoming'&&!live))?'block':'n
 window.scrollTo(0,350);
 }
 </script>
+<script>
+document.querySelectorAll('button').forEach(b=>{
+if(b.innerText.trim()=='Deposit'){
+b.style.setProperty('background','#ffcc00','important');
+b.style.setProperty('color','#000','important');
+}
+});
+function filterGames(t){
+document.querySelectorAll('.match').forEach(m=>{
+let txt=m.innerText.toUpperCase();
+let live=txt.includes('LIVE')||txt.includes('🔴');
+m.style.display=(t=='all'||(t=='live'&&live)||(t=='upcoming'&&!live))?'block':'none';
+});
+}
+</script>
