@@ -756,3 +756,17 @@ let nav=document.querySelectorAll('.bottomnav a');
 if(nav[1]) nav[1].onclick=function(e){e.preventDefault();filterGames('live');return false;};
 if(nav[0]) nav[0].onclick=function(e){e.preventDefault();filterGames('all');window.scrollTo(0,0);return false;};
 </script>
+<script>
+function filterGames(t){
+document.querySelectorAll('div').forEach(m=>{
+let txt=m.innerText||'';
+let btns=m.querySelectorAll('button').length;
+if(txt.includes(' vs ') && btns>=5 && btns<=10){
+let live=txt.toUpperCase().includes('LIVE');
+let show=(t=='all'||(t=='live'&&live)||(t=='upcoming'&&!live));
+m.style.setProperty('display',show?'block':'none','important');
+}
+});
+window.scrollTo(0,900);
+}
+</script>
