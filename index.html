@@ -1119,3 +1119,78 @@ my.scrollIntoView({behavior:'smooth'});
 };
 },1600);
 </script>
+<script>
+setTimeout(()=>{
+let balEl=[...document.querySelectorAll('*')].filter(e=>e.innerText&&e.innerText.includes('pts')).sort((a,b)=>a.innerText.length-b.innerText.length)[0];
+let my=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&e.innerText&&e.innerText.includes('My Bets ('));
+let getBal=()=>parseFloat(balEl.innerText.replace(/[^0-9.]/g,''));
+let setBal=v=>{balEl.innerText=balEl.innerText.replace(/[\d,]+\.?\d*/,v);localStorage.setItem('bismarooBalance',v);};
+let savedBal=localStorage.getItem('bismarooBalance');
+if(savedBal) setBal(savedBal);
+
+// 1. Restore saved My Bets
+let bets=JSON.parse(localStorage.getItem('bismarooBets')||'[]');
+if(my && bets.length){
+my.innerText='📋 My Bets ('+bets.length+')';
+bets.slice().reverse().forEach(html=>{
+let d=document.createElement('div');d.style.cssText='padding:10px;color:#ffcc00';d.innerHTML=html;my.after(d);
+});
+}
+
+// 2. Deposit adds pts
+let depOld=[...document.querySelectorAll('button')].find(b=>b.innerText.trim().includes('Deposit'));
+if(depOld){
+let dep=depOld.cloneNode(true);dep.removeAttribute('onclick');depOld.replaceWith(dep);
+dep.onclick=()=>{
+let amount=parseFloat(prompt('Enter deposit amount (pts):','100'));
+if(!amount||amount<=0){alert('Please enter a valid amount');return;}
+let newBal=getBal()+amount;
+setBal(newBal);
+alert('✅ Deposit successful! +'+amount+' pts. New balance: '+newBal+' pts');
+window.scrollTo({top:0,behavior:'smooth'});
+};
+}
+
+// Place Bet + save bet + deduct
+let old=[...document.querySelectorAll('button')].find(b=>b.innerText.includes('Place Bet'));
+if(old){
+let btn=old.cloneNode(true);btn.removeAttribute('onclick');old.replaceWith(btn);
+btn.onclick=()=>{
+let picks=document.body.innerText.split('\n').filter(l=>l.includes('✅')&&l.includes('@')&&l.includes('vs'));
+if(!picks.length){alert('Please select a game first');return;}
+let total=parseFloat((document.body.innerText.match(/Total Odds:\s*([\d.]+)/)||[])[1]||1);
+let stakeInput=[...document.querySelectorAll('input')].find(i=>i.type=='number');
+let stake=parseFloat(stakeInput?stakeInput.value:10)||10;
+let bal=getBal();
+if(bal<stake){alert('❌ Insufficient balance! Your balance: '+bal+' pts');return;}
+setBal(bal-stake);
+let win=(stake*total).toFixed(2);
+let html=picks.join('<br>')+`<br>Stake: ${stake} | Odds: ${total} | <b>Possible Win: ${win}</b>`;
+bets.push(html);
+localStorage.setItem('bismarooBets',JSON.stringify(bets));
+my.innerText='📋 My Bets ('+bets.length+')';
+let d=document.createElement('div');d.style.cssText='padding:10px;color:#ffcc00';d.innerHTML=html;my.after(d);
+let slip=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&e.innerText&&e.innerText.includes('Bet Slip ('));
+slip.innerText='🧾 Bet Slip (0)';
+let box=[...document.querySelectorAll('div')].find(e=>e.innerText&&e.innerText.includes('Total Odds:')&&e.innerText.includes('✅'));
+if(box) box.innerHTML='';
+document.querySelectorAll('.match button').forEach(b=>{if(b.style.background.includes('255, 204, 0'))b.style.background='';});
+alert('✅ Bet placed successfully! New balance: '+(bal-stake)+' pts. Possible Win: '+win);
+my.scrollIntoView({behavior:'smooth'});
+};
+}
+
+// 3. Live minutes move every 15 seconds for testing
+setInterval(()=>{
+let walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let node;
+while(node=walker.nextNode()){
+let m=node.nodeValue.match(/LIVE\s*(\d+)'/);
+if(m){
+let min=parseInt(m[1]);
+if(min<90) node.nodeValue=node.nodeValue.replace(/LIVE\s*\d+'/, "LIVE "+(min+1)+"'");
+}
+}
+},15000);
+},1700);
+</script>
