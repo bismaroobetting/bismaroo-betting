@@ -784,3 +784,23 @@ m.style.setProperty('display',show?'block':'none','important');
 window.scrollTo(0,900);
 }
 </script>
+<script>
+let liveSec=document.createElement('div');
+liveSec.innerHTML=`
+<h2 style="color:#ff4444">🔴 Live Now</h2>
+<div class="match"><b>Arsenal vs Chelsea</b> <span style="color:red">LIVE 67'</span><br><b style="font-size:22px">2 - 1</b><br>
+<button onclick="this.style.background='#ffcc00'">1<br>1.85</button>
+<button onclick="this.style.background='#ffcc00'">X<br>3.40</button>
+<button onclick="this.style.background='#ffcc00'">2<br>4.20</button></div>
+<div class="match"><b>Real Madrid vs Barcelona</b> <span style="color:red">LIVE 54'</span><br><b style="font-size:22px">1 - 1</b><br>
+<button onclick="this.style.background='#ffcc00'">1<br>2.10</button>
+<button onclick="this.style.background='#ffcc00'">X<br>3.20</button>
+<button onclick="this.style.background='#ffcc00'">2<br>3.10</button></div>
+<div class="match"><b>Man City vs Liverpool</b> <span style="color:red">LIVE 78'</span><br><b style="font-size:22px">3 - 2</b><br>
+<button onclick="this.style.background='#ffcc00'">1<br>1.45</button>
+<button onclick="this.style.background='#ffcc00'">X<br>4.50</button>
+<button onclick="this.style.background='#ffcc00'">2<br>6.00</button></div>`;
+document.querySelectorAll('h2,h3').forEach(h=>{
+if(h.innerText.includes('All Games')) h.before(liveSec);
+});
+</script>
