@@ -1075,3 +1075,47 @@ hideNoBets();
 setInterval(hideNoBets,1000);
 },1500);
 </script>
+<script>
+setTimeout(()=>{
+// English text
+let walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let node;
+while(node=walker.nextNode()){
+if(node.nodeValue.includes('Finya')) node.nodeValue='Tap odds to add a game';
+}
+// Load saved balance
+let balEl=[...document.querySelectorAll('*')].filter(e=>e.innerText&&e.innerText.includes('pts')).sort((a,b)=>a.innerText.length-b.innerText.length)[0];
+let saved=localStorage.getItem('bismarooBalance');
+if(saved && balEl) balEl.innerText=balEl.innerText.replace(/[\d,]+\.?\d*/, saved);
+// Place Bet + save balance
+let old=[...document.querySelectorAll('button')].find(b=>b.innerText.includes('Place Bet'));
+if(!old) return;
+let btn=old.cloneNode(true);btn.removeAttribute('onclick');old.replaceWith(btn);
+btn.onclick=()=>{
+let picks=document.body.innerText.split('\n').filter(l=>l.includes('✅')&&l.includes('@')&&l.includes('vs'));
+if(!picks.length){alert('Please select a game first');return;}
+let total=parseFloat((document.body.innerText.match(/Total Odds:\s*([\d.]+)/)||[])[1]||1);
+let stakeInput=[...document.querySelectorAll('input')].find(i=>i.type=='number');
+let stake=parseFloat(stakeInput?stakeInput.value:10)||10;
+let bal=parseFloat(balEl.innerText.replace(/[^0-9.]/g,''));
+if(bal<stake){alert('❌ Insufficient balance! Your balance: '+bal+' pts');return;}
+let newBal=bal-stake;
+balEl.innerText=balEl.innerText.replace(/[\d,]+\.?\d*/, newBal);
+localStorage.setItem('bismarooBalance', newBal);
+let win=(stake*total).toFixed(2);
+let my=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&e.innerText&&e.innerText.includes('My Bets ('));
+let count=parseInt((my.innerText.match(/\d+/)||[0])[0]);
+my.innerText='📋 My Bets ('+(count+1)+')';
+let d=document.createElement('div');d.style.cssText='padding:10px;color:#ffcc00';
+d.innerHTML=picks.join('<br>')+`<br>Stake: ${stake} | Odds: ${total} | <b>Possible Win: ${win}</b>`;
+my.after(d);
+let slip=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&e.innerText&&e.innerText.includes('Bet Slip ('));
+slip.innerText='🧾 Bet Slip (0)';
+let box=[...document.querySelectorAll('div')].find(e=>e.innerText&&e.innerText.includes('Total Odds:')&&e.innerText.includes('✅'));
+if(box) box.innerHTML='';
+document.querySelectorAll('.match button').forEach(b=>{if(b.style.background.includes('255, 204, 0'))b.style.background='';});
+alert('✅ Bet placed successfully! New balance: '+newBal+' pts. Possible Win: '+win);
+my.scrollIntoView({behavior:'smooth'});
+};
+},1600);
+</script>
