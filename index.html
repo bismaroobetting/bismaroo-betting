@@ -751,3 +751,8 @@ m.style.display=(t=='all'||(t=='live'&&live)||(t=='upcoming'&&!live))?'block':'n
 alert('Games found: '+count);
 }
 </script>
+<script>
+let nav=document.querySelectorAll('.bottomnav a');
+if(nav[1]) nav[1].onclick=function(e){e.preventDefault();filterGames('live');return false;};
+if(nav[0]) nav[0].onclick=function(e){e.preventDefault();filterGames('all');window.scrollTo(0,0);return false;};
+</script>
