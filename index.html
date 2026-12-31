@@ -1194,3 +1194,54 @@ if(min<90) node.nodeValue=node.nodeValue.replace(/LIVE\s*\d+'/, "LIVE "+(min+1)+
 },15000);
 },1700);
 </script>
+<script>
+setTimeout(()=>{
+let balEl=[...document.querySelectorAll('*')].filter(e=>e.innerText&&e.innerText.includes('pts')).sort((a,b)=>a.innerText.length-b.innerText.length)[0];
+let getBal=()=>parseFloat(balEl.innerText.replace(/[^0-9.]/g,''));
+let setBal=v=>{balEl.innerText=balEl.innerText.replace(/[\d,]+\.?\d*/,v);localStorage.setItem('bismarooBalance',v);};
+
+let depOld=[...document.querySelectorAll('button')].find(b=>b.innerText.trim().includes('Deposit'));
+if(!depOld) return;
+let dep=depOld.cloneNode(true);dep.removeAttribute('onclick');depOld.replaceWith(dep);
+
+dep.onclick=()=>{
+let phone=prompt('M-PESA Deposit\nEnter phone number:','07');
+if(!phone) return;
+phone=phone.replace(/\s/g,'');
+if(!/^(07|01)\d{8}$/.test(phone)){alert('❌ Enter a valid phone number, e.g. 0712345678');return;}
+let amount=parseFloat(prompt('Enter amount (KES):','100'));
+if(!amount||amount<10){alert('❌ Minimum deposit is KES 10');return;}
+
+// Fake STK Push popup
+let pop=document.createElement('div');
+pop.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9999;display:flex;align-items:center;justify-content:center';
+pop.innerHTML=`
+<div style="background:#fff;color:#000;padding:20px;border-radius:12px;width:85%;max-width:320px;text-align:center;font-family:sans-serif">
+<div style="background:#00a651;color:#fff;padding:10px;border-radius:8px;font-weight:bold">M-PESA</div>
+<p><b>DEMO ONLY</b></p>
+<p>Do you want to pay KES ${amount} to<br><b>BISMAROO BETTING</b><br>from ${phone}?</p>
+<p style="color:red;font-size:13px">Do NOT enter your real PIN.<br>Type any 4 numbers, e.g. 1234</p>
+<input id="demoPin" type="password" inputmode="numeric" maxlength="4" placeholder="Enter demo PIN" style="width:90%;padding:12px;font-size:18px;text-align:center">
+<br><br>
+<button id="demoPay" style="background:#00a651;color:#fff;border:0;padding:12px 25px;border-radius:8px;font-weight:bold">SEND</button>
+<button id="demoCancel" style="background:#ddd;border:0;padding:12px 20px;border-radius:8px">Cancel</button>
+</div>`;
+document.body.appendChild(pop);
+
+pop.querySelector('#demoCancel').onclick=()=>pop.remove();
+pop.querySelector('#demoPay').onclick=()=>{
+let pin=pop.querySelector('#demoPin').value;
+if(pin.length!=4){alert('Enter any 4 numbers');return;}
+pop.innerHTML='<div style="background:#fff;color:#000;padding:30px;border-radius:12px;text-align:center"><b>Processing...</b><br>Please wait</div>';
+setTimeout(()=>{
+pop.remove();
+let newBal=getBal()+amount;
+setBal(newBal);
+let code='Q'+Math.random().toString(36).substring(2,10).toUpperCase();
+alert('✅ DEMO M-PESA Confirmed\n'+code+'\nKES '+amount+' sent to BISMAROO BETTING\nNew balance: '+newBal+' pts');
+window.scrollTo({top:0,behavior:'smooth'});
+},2000);
+};
+};
+},1800);
+</script>
