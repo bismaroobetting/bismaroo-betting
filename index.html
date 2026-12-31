@@ -846,3 +846,28 @@ if(list.length) box.scrollIntoView({behavior:'smooth'});
 });
 },600);
 </script>
+<script>
+setTimeout(()=>{
+let btn=[...document.querySelectorAll('button')].find(b=>b.innerText.includes('Place Bet'));
+if(!btn) return;
+btn.onclick=()=>{
+let slip=[...document.querySelectorAll('*')].find(e=>e.children.length==0 && e.innerText && e.innerText.includes('Bet Slip ('));
+let box=slip ? slip.parentNode.innerText : '';
+let picks=box.split('\n').filter(l=>l.includes('✅'));
+if(!picks.length){alert('Chagua game kwanza');return;}
+let total=parseFloat((box.match(/Total Odds:\s*([\d.]+)/)||[])[1]||1);
+let stakeInput=slip.parentNode.querySelector('input');
+let stake=parseFloat(stakeInput?stakeInput.value:10)||10;
+let win=(stake*total).toFixed(2);
+let my=[...document.querySelectorAll('*')].find(e=>e.children.length==0 && e.innerText && e.innerText.includes('My Bets ('));
+let old=parseInt((my.innerText.match(/\d+/)||[0])[0]);
+my.innerText='📋 My Bets ('+(old+1)+')';
+let d=document.createElement('div');
+d.style.cssText='padding:10px;color:#ffcc00;border-top:1px solid #334';
+d.innerHTML=picks.join('<br>')+`<br>Stake: ${stake} | Odds: ${total} | <b>Possible Win: ${win}</b>`;
+my.after(d);
+alert('✅ Bet placed! Possible Win: '+win);
+my.scrollIntoView({behavior:'smooth'});
+};
+},800);
+</script>
