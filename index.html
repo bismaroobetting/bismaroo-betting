@@ -676,3 +676,23 @@ TABLES['Portugal']=['Sporting CP 38','Benfica 36','FC Porto 35'];
 <a href="#" onclick="window.scrollTo(0,document.body.scrollHeight);return false">🧾<br>Bet Slip</a>
 <a href="#" onclick="window.scrollTo(0,document.body.scrollHeight);return false">👤<br>My Bets</a>
 </div>
+<script>
+let bar=document.createElement('div');
+bar.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;background:#0b1220;padding:10px;margin:0 -10px">
+<span style="color:#ffcc00;font-weight:bold">☰ Soccer &nbsp; Casino &nbsp; Aviator</span>
+<button onclick="deposit()" style="background:#ffcc00;color:#000;border-radius:20px;padding:10px 18px;font-weight:bold">Deposit</button></div>
+<div style="display:flex;gap:20px;background:#0b1220;padding:12px;margin:0 -10px 10px;overflow:auto;white-space:nowrap">
+<b style="color:#ffcc00;border-bottom:3px solid #ffcc00" onclick="filterGames('all')">Highlights</b>
+<span onclick="filterGames('live')">🔴 Live</span>
+<span onclick="filterGames('upcoming')">Upcoming</span>
+<span onclick="filterGames('all')">Countries</span>
+<span onclick="filterGames('all')">Jackpots</span></div>`;
+document.querySelector('h1').after(bar);
+function filterGames(t){
+document.querySelectorAll('.match').forEach(m=>{
+let live=m.innerText.includes('LIVE');
+m.style.display=(t=='all'||(t=='live'&&live)||(t=='upcoming'&&!live))?'block':'none';
+});
+window.scrollTo(0,350);
+}
+</script>
