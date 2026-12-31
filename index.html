@@ -899,3 +899,39 @@ my.scrollIntoView({behavior:'smooth'});
 };
 },900);
 </script>
+<script>
+setTimeout(()=>{
+let old=[...document.querySelectorAll('button')].find(b=>b.innerText.includes('Place Bet'));
+if(!old) return;
+let btn=old.cloneNode(true);
+btn.removeAttribute('onclick');
+old.replaceWith(btn);
+btn.onclick=()=>{
+let picks=document.body.innerText.split('\n').filter(l=>l.includes('✅') && l.includes('@') && l.includes('vs'));
+if(!picks.length){alert('Chagua game kwanza');return;}
+let total=parseFloat((document.body.innerText.match(/Total Odds:\s*([\d.]+)/)||[])[1]||1);
+let slip=[...document.querySelectorAll('*')].find(e=>e.children.length==0 && e.innerText && e.innerText.includes('Bet Slip ('));
+let stake=parseFloat(slip.parentNode.querySelector('input')?.value||10)||10;
+let win=(stake*total).toFixed(2);
+let my=[...document.querySelectorAll('*')].find(e=>e.children.length==0 && e.innerText && e.innerText.includes('My Bets ('));
+let count=parseInt((my.innerText.match(/\d+/)||[0])[0]);
+my.innerText='📋 My Bets ('+(count+1)+')';
+let d=document.createElement('div');
+d.style.cssText='padding:10px;color:#ffcc00';
+d.innerHTML=picks.join('<br>')+`<br>Stake: ${stake} | Odds: ${total} | <b>Possible Win: ${win}</b>`;
+my.after(d);
+// clear slip
+slip.innerText='🧾 Bet Slip (0)';
+document.querySelectorAll('*').forEach(e=>{
+if(e.children.length==0 && e.innerText && e.innerText.includes('Total Odds:')) e.innerText='';
+});
+document.querySelectorAll('.match button').forEach(b=>{
+if(b.style.background.includes('255, 204, 0')||b.style.background.includes('ffcc00')) b.style.background='';
+});
+let box=[...document.querySelectorAll('div')].find(e=>e.innerText && e.innerText.includes('Total Odds:') && e.innerText.includes('✅'));
+if(box) box.innerHTML='';
+alert('✅ Bet placed! Possible Win: '+win);
+my.scrollIntoView({behavior:'smooth'});
+};
+},1000);
+</script>
