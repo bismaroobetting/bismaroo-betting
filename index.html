@@ -816,3 +816,33 @@ let search=document.querySelector('input');
 search.parentNode.insertBefore(d,search);
 }
 </script>
+<script>
+setTimeout(()=>{
+let picks={};
+let slipHead=[...document.querySelectorAll('*')].find(e=>e.children.length==0 && e.innerText && e.innerText.includes('Bet Slip ('));
+let box=document.createElement('div');
+box.style.cssText='padding:10px;color:#ffcc00;font-weight:bold';
+if(slipHead) slipHead.after(box);
+document.querySelectorAll('.match').forEach(m=>{
+if(!m.innerText.includes('LIVE')) return;
+let team=m.innerText.split('LIVE')[0].trim();
+m.querySelectorAll('button').forEach(b=>{
+b.onclick=()=>{
+let parts=b.innerText.trim().split(/\s+/);
+let pick=parts[0], odd=parseFloat(parts[1]);
+if(picks[team] && picks[team].pick==pick){delete picks[team];b.style.background='';}
+else{
+m.querySelectorAll('button').forEach(x=>x.style.background='');
+b.style.background='#ffcc00';b.style.color='#000';
+picks[team]={pick,odd};
+}
+let list=Object.entries(picks);
+let total=list.reduce((a,[t,p])=>a*p.odd,1);
+if(slipHead) slipHead.innerText='🧾 Bet Slip ('+list.length+')';
+box.innerHTML=list.map(([t,p])=>`✅ ${t} - ${p.pick} @ ${p.odd}`).join('<br>')+(list.length?`<br><br>Total Odds: ${total.toFixed(2)}`:'');
+if(list.length) box.scrollIntoView({behavior:'smooth'});
+};
+});
+});
+},600);
+</script>
