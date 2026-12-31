@@ -736,3 +736,18 @@ m.style.display=(t=='all'||(t=='live'&&live)||(t=='upcoming'&&!live))?'block':'n
 window.scrollTo(0,900);
 }
 </script>
+<script>
+function filterGames(t){
+let count=0;
+document.querySelectorAll('div').forEach(m=>{
+let txt=m.innerText||'';
+let btns=m.querySelectorAll('button').length;
+if(txt.includes(' vs ') && btns>=5 && btns<=10){
+count++;
+let live=txt.toUpperCase().includes('LIVE');
+m.style.display=(t=='all'||(t=='live'&&live)||(t=='upcoming'&&!live))?'block':'none';
+}
+});
+alert('Games found: '+count);
+}
+</script>
